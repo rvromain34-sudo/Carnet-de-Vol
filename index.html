@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Carnet de vol</title>
+<meta name="theme-color" content="#1f4e79"><meta name="apple-mobile-web-app-title" content="Carnet de vol"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--tx:#1d2330;--mut:#6b7280;--ac:#1f4e79;--ac2:#e8eef5;--bd:#d9d4c7;--rd:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1c222c;--tx:#e8eaee;--mut:#97a0ad;--ac:#7fb2e5;--ac2:#243244;--bd:#333c4a;--rd:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1c222c;--tx:#e8eaee;--mut:#97a0ad;--ac:#7fb2e5;--ac2:#243244;--bd:#333c4a;--rd:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,Helvetica,Arial,sans-serif;padding-bottom:96px}
+main{max-width:680px;margin:0 auto;padding:14px}
+h1{font:600 22px Georgia,serif;margin:6px 0 12px}h2{font:600 16px Georgia,serif;margin:6px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px;text-transform:uppercase;letter-spacing:.04em}
+input,select{width:100%;font:inherit;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{font:inherit;border:0;border-radius:12px;padding:13px;background:var(--ac);color:var(--bg);font-weight:600;width:100%;margin-top:14px}
+button.s{background:var(--ac2);color:var(--ac);margin-top:8px}
+.tot{background:var(--ac2);color:var(--ac);border-radius:10px;padding:11px;font-weight:600;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:var(--bg);border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
+nav a{flex:1;text-align:center;padding:11px 2px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);font-size:13px;font-weight:600;text-decoration:none}
+nav a.on{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
+.sec{display:none}.sec.on{display:block}
+.e{border-bottom:1px solid var(--bd);padding:10px 0}.e:last-child{border:0}.m{color:var(--mut);font-size:13px}
+.e .x{display:flex;gap:8px;margin-top:6px}.e .x button{margin:0;padding:6px;font-size:13px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.k{background:var(--ac2);border-radius:10px;padding:10px;text-align:center}.k b{display:block;font-size:20px;color:var(--ac)}.k span{font-size:12px;color:var(--mut)}
+.ov{overflow-x:auto;margin:6px 0 10px}
+.sh{border-collapse:collapse;font-size:12px;min-width:100%}.sh.w{min-width:760px}.sh.nar{min-width:0;width:auto}
+.sh th,.sh td{border:1px solid var(--bd);padding:3px 5px;text-align:center}.sh td.l{text-align:left}
+.sh th{background:var(--ac2);color:var(--ac);font-size:11px}.sh tr.b td{font-weight:700}
+.chip{width:auto;display:inline-block;margin:3px 4px 3px 0;padding:7px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font-size:13px}
+.chip.on{background:var(--ac2);border-color:var(--ac)}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));background:#1d2330;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:60;display:none;text-align:center}.toast.on{display:block}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:20px}.mod.on{display:flex}
+.box{background:var(--card);border-radius:14px;padding:18px;max-width:420px;width:100%}
+</style></head><body><main>
+<h1>✈︎ Carnet de vol</h1><p class="m" id="offs" style="margin:-8px 0 8px"></p>
+
+<section class="sec on" id="s-add"><div class="card" id="empty" style="display:none"><b>Carnet vide</b><p class="m">Si tu avais déjà des vols, ils n’ont pas été conservés sur cet appareil. Importe ta dernière sauvegarde JSON.</p><button id="imp2" class="s">Importer une sauvegarde</button></div><div class="card">
+<label>1 · Date</label><input type="date" id="date">
+<label>2 · Fonction à bord</label><input id="fn" list="l-fn" autocomplete="off">
+<label>3 · Grade et nom du pilote</label><input id="pilot" list="l-pilot" autocomplete="off">
+<label>4 · Avion</label><div class="row"><div><label>Type</label><input id="ptyp" list="l-plane" autocomplete="off"></div><div><label>Numéro</label><input id="pnum" autocomplete="off"></div></div>
+<div class="row"><div><label>5 · Jour</label><input id="day" inputmode="decimal" placeholder="0.0"></div>
+<div><label>6 · Nuit</label><input id="night" inputmode="decimal" placeholder="0.0"></div></div>
+<label>7 · Durée totale (auto)</label><div class="tot" id="total">0.0</div>
+<label>8 · Nombre d’atterrissages</label><input id="land" type="number" min="0" inputmode="numeric" value="1">
+<label>9 · Nature du service aérien</label><input id="nature" list="l-nature" autocomplete="off">
+<label>10 · Observations</label><input id="obs">
+<label>11 · Code SA</label><select id="sa"></select>
+<label>Aide au code SA</label><select id="h1"></select><select id="h2" style="margin-top:8px"></select>
+<p class="m">Choisis le contexte du vol puis l’appareil : le code SA se remplit tout seul.</p>
+<button id="save">Enregistrer le vol</button><button class="s" id="cancel" style="display:none">Annuler la modification</button>
+<p class="m">Durées en heures décimales : 1.0 = 1 h, 0.5 = 30 min, 0.1 = 6 min.</p>
+</div>
+<datalist id="l-fn"></datalist><datalist id="l-pilot"></datalist><datalist id="l-plane"></datalist><datalist id="l-nature"></datalist></section>
+
+<section class="sec" id="s-log"><div class="card"><input id="q" type="search" placeholder="Rechercher (date, avion, pilote, nature, code SA…)"><div class="m" id="qc" style="margin-top:6px"></div></div><div class="card" id="list"></div></section>
+
+<section class="sec" id="s-sum">
+<div class="card"><b>Documents PDF</b>
+<div class="row"><div><label>Année</label><select id="yr"></select></div><div><label>Mois</label><select id="pmo"></select></div></div>
+<button id="pdfm">PDF · feuille du mois</button><button class="s" id="pdfy">PDF · récapitulatif annuel</button><button class="s" id="pdfr">PDF · RISAC de l’année</button><button class="s" id="pdfa">PDF · annexe codes SA</button>
+<label>Titulaire (en-tête des PDF)</label><input id="pnom" placeholder="Grade, nom, prénom"><input id="punit" placeholder="Unité" style="margin-top:8px"></div>
+<div id="rep"></div>
+<div class="card"><b>Total général</b><div class="g" id="ak"></div>
+<label>Sauvegarde automatique du fichier JSON</label><select id="auto"><option value="1">Oui : après chaque vol enregistré ou supprimé</option><option value="0">Non : seulement à la demande</option></select><button class="s" id="exp">Sauvegarder (JSON)</button><button class="s" id="csv">Exporter en CSV</button><button class="s" id="imp">Importer une sauvegarde</button><input type="file" id="file" accept=".json,application/json" style="display:none"></div>
+</section>
+
+<section class="sec" id="s-sa"><div class="card"><h2>Codes SA et coefficients</h2><input id="saq" type="search" placeholder="Un mot ou un code : planeur, secours, 20…"><div id="chips" style="margin-top:8px"></div></div><div class="card" id="satb"></div></section>
+</main>
+<nav><a href="#" class="on" data-t="add">Saisie</a><a href="#" data-t="log">Carnet</a><a href="#" data-t="sum">Bilans</a><a href="#" data-t="sa">Codes SA</a></nav>
+<div class="toast" id="toast"></div>
+<div class="mod" id="mod"><div class="box"><p id="mtxt"></p><div class="row"><button class="s" id="mn">Annuler</button><button id="mo">Confirmer</button></div></div></div>
+<script>
+(function(){
+var K="carnetvol.v1",E=[],PR={nom:"",unite:""},edit=null,fc=-1,tt;
+function $(i){return document.getElementById(i)}
+try{E=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){E=[]}
+try{PR=Object.assign(PR,JSON.parse(localStorage.getItem(K+".p")||"{}"))}catch(e){}
+function persist(){try{localStorage.setItem(K,JSON.stringify(E));return 1}catch(e){toast("Sauvegarde locale impossible : exporte ton carnet.");return 0}}
+function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(tt);tt=setTimeout(function(){t.className="toast"},3500)}
+function ask(msg,ok){$("mtxt").textContent=msg;$("mod").className="mod on";$("mo").onclick=function(){$("mod").className="mod";ok()};$("mn").onclick=function(){$("mod").className="mod"}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pm(s){var x=parseFloat(String(s||"").replace(",","."));return isNaN(x)||x<0?0:Math.round(x*10)*6}
+function fm(n){return(Math.round(n/6)/10).toFixed(1)}
+function z(n){return n?fm(n):""}
+function dfr(d){return d.split("-").reverse().join("/")}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+var MN=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+function ptype(p){var t=String(p||"").replace(/\s+n[°o]\.?\s*\S*$/i,"").trim();return t||String(p||"")}
+function pnum(p){var t=ptype(p);return String(p||"").slice(t.length).replace(/^\s*n[°o]\.?\s*/i,"")}
+var CAT=[["Opérations / zone hostile","#c0392b","🔴"],["Essais type nouveau","#8e44ad","🟣"],["Combat et entraînement","#2471a3","🔵"],["Transport et autres","#1e8449","🟢"],["Hélicoptères","#d35400","🟠"],["Secours","#b7950b","🟡"],["Forfaits et divers","#566573","⚪"]].map(function(c){return[c[2],c[0],c[1]]});
+// CAT[i] = [emoji, nom, couleur]
+var SA=[['10','Opération / zone hostile — avion de combat',[6,8,8,10],0],['11','Opération / zone hostile — hélicoptère d’intervention',[6,8,8,10],0],['12','Opération / zone hostile — transport et autres',[4,8,4,10],0],
+['60','Essais type nouveau — avion de combat à réaction',[8,8,10,10],1],['61','Essais type nouveau — hélicoptère',[8,8,10,10],1],['62','Essais type nouveau — transport et autres',[8,8,10,10],1],['63','Essais type nouveau — entraînement à réaction',[8,8,10,10],1],
+['20','Avion de combat à réaction',[5,5,7,9],2],['21','Avion d’entraînement à réaction',[2,3,3,4],2],['22','Avion de combat à hélice',[2,3,4,4],2],
+['30','Transport / autres — préparation au combat',[2,3,4,4],3],['35','Transport / autres — autres missions',[0.5,3,1,4],3],
+['40','Hélicoptère — préparation au combat',[2,3,4,4],4],['45','Hélicoptère — liaison',[1,3,2,4],4],
+['50','Secours — hélicoptère',[3,3,4,4],5],['55','Secours — entraînement à réaction',[3,3,4,4],5],['57','Secours — transport et autres',[3,3,4,4],5],
+['70','Catapultage / accrochage plateforme mobile (1 h)',[8,10,10,12],6],['80','Vol en planeur',[0.5,1,2,2],6],['47','Vol suivi d’une descente en rappel / treuillage',[3,8,6,10],6],['95','Descente en rappel / treuillage (1 h)',[3,8,6,10],6],
+['90/96','Parachute non homologué (1 h)',[10,12,0,0],6],['91/97','Parachute à ouverture retardée (1 h)',[8,10,10,10],6],['92/98','Parachute à ouverture normale (1 h)',[3,8,6,10],6]],SAD={};
+SA.forEach(function(s){SAD[s[0]]=s});
+function cf(c){return c?c:"–"}
+// ---------- données ----------
+function R(c,o){return Object.assign({c:c},o||{})}
+function sel(f){return E.filter(f).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
+function sumT(L){var s={d:0,n:0,l:0,v:L.length};L.forEach(function(e){s.d+=e.day;s.n+=e.night;s.l+=e.land});return s}
+function typeTbl(L,lab){var P={};L.forEach(function(e){var t=ptype(e.plane)||"?";P[t]=P[t]||[0,0];P[t][0]+=e.day;P[t][1]+=e.night});
+ var d=0,n=0,r=Object.keys(P).sort().map(function(t){d+=P[t][0];n+=P[t][1];return R([t,fm(P[t][0]),fm(P[t][1]),fm(P[t][0]+P[t][1])])});
+ r.push(R([lab,fm(d),fm(n),fm(d+n)],{b:1}));return{k:"t",w:[3,1,1,1],head:[["Par type d’avion","Jour","Nuit","Total"]],rows:r,left:[0],narrow:1}}
+function monthBlocks(y,m){var p=y+"-"+("0"+(m+1)).slice(-2),L=sel(function(e){return e.date.slice(0,7)===p});if(!L.length)return[];var s=sumT(L);
+ var rows=L.map(function(e){return R([e.date.slice(8)+"/"+e.date.slice(5,7),e.fn,e.pilot,e.plane,z(e.day),"","",z(e.night),fm(e.day+e.night),e.land,"",e.nature,e.obs||"",e.sa||""])});
+ rows.push(R(["","","Total du mois","",z(s.d),"","",z(s.n),fm(s.d+s.n),s.l,"","","",""],{b:1}));
+ var nums=[];for(var i=1;i<=14;i++)nums.push(String(i));
+ return[{k:"h",t:MN[m]+" "+y},{k:"t",w:[8,8,19,16,7,7,7,7,8,12,7,26,22,8],fs:7.5,hf:6.5,wide:1,left:[1,2,3,11,12],
+  head:[[{t:"Date",rs:2},{t:"Fonction à bord",rs:2},{t:"Grade et nom du pilote",rs:2},{t:"Type et numéro de l’avion",rs:2},{t:"Jour",rs:2},{t:"Dont V.S.V.",cs:2},{t:"Nuit",rs:2},{t:"Durée totale",rs:2},{t:"Nombre d’atterrissages",rs:2},{t:"Nombre d’A.M.V.",rs:2},{t:"Nature du service aérien",rs:2},{t:"Observations",rs:2},{t:"Code SA",rs:2}],["sous capote","dans les nuages"],nums],rows:rows},typeTbl(L,"Total "+MN[m])]}
+function yearBlocks(y){var L=sel(function(e){return e.date.slice(0,4)==y});if(!L.length)return[{k:"h",t:"Récapitulatif annuel "+y},{k:"p",t:"Aucun vol enregistré en "+y+"."}];
+ var rows=[],cum=0;for(var m=0;m<12;m++){var Lm=L.filter(function(e){return +e.date.slice(5,7)==m+1});if(!Lm.length)continue;var s=sumT(Lm);cum+=s.d+s.n;rows.push(R([MN[m],s.v,fm(s.d),fm(s.n),fm(s.d+s.n),s.l,fm(cum)]))}
+ var t=sumT(L);rows.push(R(["Total "+y,t.v,fm(t.d),fm(t.n),fm(t.d+t.n),t.l,""],{b:1}));
+ return[{k:"h",t:"Récapitulatif annuel "+y},{k:"t",w:[3,1,1,1,1,1,1.3],head:[["Mois","Vols","Jour","Nuit","Total","Atterr.","Cumul"]],rows:rows,left:[0]},typeTbl(L,"Total "+y)]}
+function risacBlocks(y){var L=sel(function(e){return e.date.slice(0,4)==y}),A={},un=0,T=[0,0,0,0],td=0,tn=0;
+ L.forEach(function(e){if(!SAD[e.sa]){un++;return}var a=A[e.sa]=A[e.sa]||[0,0];a[0]+=e.day;a[1]+=e.night});
+ var rows=SA.map(function(s){var a=A[s[0]]||[0,0],c=s[2],h1=a[0]/60,h2=a[1]/60,on=a[0]+a[1]>0;
+  if(on){T[0]+=h1*c[0];T[1]+=h1*c[1];T[2]+=h2*c[2];T[3]+=h2*c[3];td+=a[0];tn+=a[1]}
+  return R(on?[s[1],s[0],fm(a[0]),cf(c[0]),(h1*c[0]).toFixed(1),cf(c[1]),(h1*c[1]).toFixed(1),fm(a[1]),cf(c[2]),(h2*c[2]).toFixed(1),cf(c[3]),(h2*c[3]).toFixed(1)]:[s[1],s[0],"",cf(c[0]),"",cf(c[1]),"","",cf(c[2]),"",cf(c[3]),""],{b:on,f:on?CAT[s[3]][2]:null})});
+ rows.push(R(["TOTAL GÉNÉRAL","",fm(td),"",T[0].toFixed(1),"",T[1].toFixed(1),fm(tn),"",T[2].toFixed(1),"",T[3].toFixed(1)],{b:1}));
+ var Rr=T[0]+T[2],Dd=T[1]+T[3];
+ return[{k:"h",t:"Relevé individuel des services aériens commandés donnant droit à bonifications — "+y},
+ {k:"p",t:(PR.nom?"Titulaire : "+PR.nom+"   ":"")+(PR.unite?"Unité : "+PR.unite+"   ":"")+"Période : du 01/01/"+y+" au 31/12/"+y},
+ {k:"t",w:[27,6,7,5,6,5,6,7,5,6,5,6],fs:7.5,hf:6.5,wide:1,left:[0],head:[[{t:"Services aériens",rs:3},{t:"Code SA",rs:3},{t:"JOUR",cs:5},{t:"NUIT",cs:5}],[{t:"Durée",rs:2},{t:"Retraite",cs:2},{t:"Décorations",cs:2},{t:"Durée",rs:2},{t:"Retraite",cs:2},{t:"Décorations",cs:2}],["Coef.","Décompte","Coef.","Décompte","Coef.","Décompte","Coef.","Décompte"]],rows:rows},
+ {k:"t",w:[3,2,2],head:[["Bonifications","Total des décomptes","Journées"]],left:[0],narrow:1,rows:[R(["Retraite (plafonnée à 730 j par année civile)",Rr.toFixed(1),Math.min(Math.round(Rr),730)+" j"],{b:1}),R(["Décorations",Dd.toFixed(1),Math.round(Dd)+" j"],{b:1})]},
+ {k:"p",t:"Décompte = durée en heures × coefficient. Le total est arrondi à l’heure la plus voisine = nombre de journées de bonification. Coefficients d’après l’annexe II de l’instruction n° 1150/ARM/DRH-AAE du 22 octobre 2021 (à vérifier)."+(un?" ATTENTION : "+un+" vol(s) sans code SA ne sont pas comptés.":"")}]}
+function annexBlocks(q,c,noh){var L=SA.filter(function(s){return(c<0||s[3]==c)&&(!q||(s[0]+" "+s[1]).toLowerCase().indexOf(q)>-1)});
+ var b=noh?[]:[{k:"h",t:"Annexe — codes SA et coefficients (retraite / décorations)"}];
+ if(!L.length)return b.concat([{k:"p",t:"Aucun code ne correspond."}]);
+ b.push({k:"t",w:[5,12,34,6,6,6,6],fs:8,left:[1,2],head:[[{t:"Code",rs:2},{t:"Famille",rs:2},{t:"Intitulé du service aérien",rs:2},{t:"Jour",cs:2},{t:"Nuit",cs:2}],["Retraite","Décor.","Retraite","Décor."]],
+  rows:L.map(function(s){return R([s[0],CAT[s[3]][1],s[1],cf(s[2][0]),cf(s[2][1]),cf(s[2][2]),cf(s[2][3])],{f:CAT[s[3]][2]})})});
+ b.push({k:"p",t:"Coefficient × durée (en heures) = décompte en journées de bonification. Les forfaits (catapultage, parachute, rappel, treuillage) comptent 1 h de vol. « – » = pas de bonification."});return b}
+// ---------- rendu écran ----------
+function tHtml(b){var h="<div class=ov><table class=\"sh"+(b.narrow?" nar":"")+(b.wide?" w":"")+"\">";
+ b.head.forEach(function(r){h+="<tr>"+r.map(function(c){c=typeof c=="string"?{t:c}:c;return"<th"+(c.cs?" colspan="+c.cs:"")+(c.rs?" rowspan="+c.rs:"")+">"+esc(c.t)+"</th>"}).join("")+"</tr>"});
+ b.rows.forEach(function(r){h+="<tr"+(r.b?" class=b":"")+(r.f?" style=\"background:color-mix(in srgb,"+r.f+" 20%,transparent)\"":"")+">"+r.c.map(function(t,i){return"<td"+((b.left||[]).indexOf(i)>-1?" class=l":"")+">"+esc(t)+"</td>"}).join("")+"</tr>"});
+ return h+"</table></div>"}
+function bHtml(L){return L.map(function(b){return b.k=="h"?"<h2>"+esc(b.t)+"</h2>":b.k=="p"?"<p class=m>"+esc(b.t)+"</p>":tHtml(b)}).join("")}
+// ---------- moteur PDF ----------
+var cv=document.createElement("canvas").getContext("2d");
+function tw(s,fs,b){cv.font=(b?"bold ":"")+"100px Helvetica,Arial,sans-serif";return cv.measureText(s).width*fs/100}
+function wrap(s,w,fs,b){var out=[];String(s==null?"":s).split("\n").forEach(function(par){var cur="";par.split(" ").forEach(function(wd){var t=cur?cur+" "+wd:wd;if(tw(t,fs,b)<=w){cur=t;return}if(cur)out.push(cur);cur=wd;while(tw(cur,fs,b)>w&&cur.length>1){var i=cur.length-1;while(i>1&&tw(cur.slice(0,i),fs,b)>w)i--;out.push(cur.slice(0,i));cur=cur.slice(i)}});out.push(cur)});return out}
+var W1252={"’":146,"‘":145,"“":147,"”":148,"—":151,"–":150,"…":133,"•":149,"œ":156,"Œ":140,"€":128,"→":62,"✓":62};
+function enc(s){var o="";for(var i=0;i<s.length;i++){var ch=s[i],c=ch.charCodeAt(0);if(W1252[ch])c=W1252[ch];else if(c>255)c=63;if(c==40||c==41||c==92)o+="\\";o+=String.fromCharCode(c)}return o}
+function tint(h){return[1,3,5].map(function(i){return(1-(1-parseInt(h.substr(i,2),16)/255)*0.25).toFixed(3)}).join(" ")}
+function PDF(land){var W=land?842:595,H=land?595:842,M=28,pg=[],cs,y,o={};
+ function np(){cs=[];pg.push(cs);y=M+16}np();
+ function txt(s,x,yy,fs,b,al,w){var X=x;if(al=="c")X=x+(w-tw(s,fs,b))/2;else if(al=="r")X=x+w-tw(s,fs,b);cs.push("BT /F"+(b?2:1)+" "+fs+" Tf "+X.toFixed(1)+" "+(H-yy).toFixed(1)+" Td ("+enc(String(s))+") Tj ET")}
+ function rect(x,yy,w,h,fill){if(fill)cs.push(fill+" rg "+x.toFixed(1)+" "+(H-yy-h).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re f 0 g");cs.push("0.4 w "+x.toFixed(1)+" "+(H-yy-h).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re S")}
+ o.h=function(t){if(y+30>H-M)np();txt(t,M,y+12,13,1,"l");y+=24};
+ o.p=function(t){wrap(t,W-2*M,9,0).forEach(function(l){if(y+12>H-M)np();txt(l,M,y+9,9,0,"l");y+=12});y+=6};
+ o.table=function(sp){var fs=sp.fs||8,hf=sp.hf||fs,lh=fs*1.2,hl=hf*1.2,aw=(W-2*M)*(sp.narrow?0.62:1),tot=sp.w.reduce(function(a,b){return a+b},0),cw=sp.w.map(function(v){return v*aw/tot}),cx=[M];
+  cw.forEach(function(v,i){cx.push(cx[i]+v)});var left=sp.left||[],cells=[],occ=cw.map(function(){return 0});
+  sp.head.forEach(function(row,r){var c=0;row.forEach(function(cl){cl=typeof cl=="string"?{t:cl}:cl;while(occ[c]>0)c++;var n=cl.cs||1,rs=cl.rs||1;cells.push({r:r,c:c,n:n,rs:rs,t:cl.t});for(var k=0;k<n;k++)occ[c+k]=rs;c+=n});for(var k=0;k<occ.length;k++)if(occ[k]>0)occ[k]--});
+  var nr=sp.head.length,hh=hl+4;cells.forEach(function(c){var n=wrap(c.t,cx[c.c+c.n]-cx[c.c]-4,hf,1).length;hh=Math.max(hh,(n*hl+4)/c.rs)});
+  function head(){cells.forEach(function(c){var x=cx[c.c],w=cx[c.c+c.n]-x,yy=y+c.r*hh,h=c.rs*hh,ls=wrap(c.t,w-4,hf,1);rect(x,yy,w,h,"0.90 0.93 0.96");ls.forEach(function(l,i){txt(l,x,yy+(h-ls.length*hl)/2+hl*(i+0.8),hf,1,"c",w)})});y+=nr*hh}
+  if(y+nr*hh+lh*2+6>H-M-10)np();head();
+  sp.rows.forEach(function(rw){var ls=rw.c.map(function(t,i){return wrap(t,cw[i]-4,fs,rw.b)}),h=Math.max.apply(0,ls.map(function(a){return a.length}))*lh+4;
+   if(y+h>H-M-10){np();head()}
+   rw.c.forEach(function(t,i){rect(cx[i],y,cw[i],h,rw.f?tint(rw.f):null);ls[i].forEach(function(l,j){var by=y+2+lh*(j+0.8);if(left.indexOf(i)>-1)txt(l,cx[i]+2,by,fs,rw.b,"l");else txt(l,cx[i],by,fs,rw.b,"c",cw[i])})});y+=h});y+=10};
+ o.build=function(head){pg.forEach(function(p,i){cs=p;txt(head,M,M-8,8,0,"l");txt("Page "+(i+1)+"/"+pg.length,M,H-14,8,0,"r",W-2*M)});
+  var ob=[],n=pg.length,kids=[];for(var i=0;i<n;i++)kids.push((5+2*i)+" 0 R");
+  ob[1]="<</Type/Catalog/Pages 2 0 R>>";ob[2]="<</Type/Pages/Kids["+kids.join(" ")+"]/Count "+n+">>";
+  ob[3]="<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>";ob[4]="<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>";
+  pg.forEach(function(p,i){var s=p.join("\n");ob[5+2*i]="<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+W+" "+H+"]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents "+(6+2*i)+" 0 R>>";ob[6+2*i]="<</Length "+s.length+">>\nstream\n"+s+"\nendstream"});
+  var out="%PDF-1.4\n",off=[],k;for(k=1;k<ob.length;k++){off[k]=out.length;out+=k+" 0 obj\n"+ob[k]+"\nendobj\n"}
+  var xr=out.length;out+="xref\n0 "+ob.length+"\n0000000000 65535 f \n";for(k=1;k<ob.length;k++)out+=("0000000000"+off[k]).slice(-10)+" 00000 n \n";
+  out+="trailer\n<</Size "+ob.length+"/Root 1 0 R>>\nstartxref\n"+xr+"\n%%EOF";var u=new Uint8Array(out.length);for(k=0;k<out.length;k++)u[k]=out.charCodeAt(k)&255;return u};
+ return o}
+function mkPdf(blocks){var d=PDF(1);blocks.forEach(function(b){if(b.k=="h")d.h(b.t);else if(b.k=="p")d.p(b.t);else d.table(b)});
+ return d.build("Carnet individuel des services aériens"+(PR.nom?" — "+PR.nom:"")+(PR.unite?" — "+PR.unite:""))}
+window.__mkPdf={month:function(y,m){return mkPdf(monthBlocks(y,m))},year:function(y){return mkPdf(yearBlocks(y))},risac:function(y){return mkPdf(risacBlocks(y))},annex:function(){return mkPdf(annexBlocks("",-1))}};
+// ---------- enregistrement de fichiers ----------
+async function saveFile(name,data){
+ try{var d=(window.claude&&claude.use)?await claude.use("downloads"):null;
+  if(d){await d.save({filename:name,data:data});toast("Fichier prêt : "+name);return}}
+ catch(e){if(e&&e.code=="declined")return;toast("Enregistrement impossible ("+((e&&e.code)||"erreur")+")");return}
+ try{var f=null,ts=/\.pdf$/.test(name)?["application/pdf"]:/\.json$/.test(name)?["application/json","text/plain"]:["text/csv"];for(var i=0;i<ts.length&&!f;i++){var g=new File([data],name,{type:ts[i]});if(navigator.canShare&&navigator.canShare({files:[g]}))f=g}if(f){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name=="AbortError")return}
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},800)}
+// ---------- formulaire ----------
+var AIDE={'Vol normal / entraînement':[['Avion de combat à réaction (Rafale, Mirage 2000)','20'],['Avion d’entraînement à réaction','21'],['Avion de combat à hélice','22'],['Transport/autre — hors règles du transport commercial (préparation au combat)','30'],['Transport/autre — selon les règles du transport commercial','35'],['Hélicoptère — préparation au combat','40'],['Hélicoptère — liaison','45']],
+'Opération / survol de zone hostile':[['Avion de combat','10'],['Hélicoptère d’intervention','11'],['Avion de transport et autres','12']],
+'Mission de secours':[['Hélicoptère','50'],['Avion d’entraînement à réaction','55'],['Avion de transport et autres','57']],
+'Essais d’un aéronef de type nouveau':[['Avion de combat à réaction','60'],['Hélicoptère','61'],['Avion de transport et autres','62'],['Avion d’entraînement à réaction','63']],
+'Rappel / treuillage':[['Vol suivi d’une descente en rappel ou treuillage','47'],['Descente en rappel ou treuillage (forfait 1 h)','95']],
+'Parachutisme':[['Saut non homologué (90 sections air, 96 militaire)','90/96'],['Saut à ouverture retardée (91 / 97)','91/97'],['Saut à ouverture normale (92 / 98)','92/98']],
+'Catapultage / accrochage plateforme mobile':[['Catapulte, fusée d’appoint, hélipontage, appontage (forfait 1 h)','70']],'Vol en planeur':[['Planeur','80']]};
+function fillH2(){var v=AIDE[$("h1").value]||[];$("h2").innerHTML="<option value=\"\">Appareil / précision…</option>"+v.map(function(o){return"<option value=\""+o[1]+"\">"+esc(o[0])+" → "+o[1]+"</option>"}).join("");if(v.length==1){$("h2").value=v[0][1];$("sa").value=v[0][1]}}
+function init(){$("sa").innerHTML="<option value=\"\">Choisir le code SA…</option>"+SA.map(function(s){return"<option value=\""+s[0]+"\">"+s[0]+" — "+esc(s[1])+"</option>"}).join("");
+ $("h1").innerHTML="<option value=\"\">Contexte du vol…</option>"+Object.keys(AIDE).map(function(k){return"<option>"+esc(k)+"</option>"}).join("");
+ $("pmo").innerHTML=MN.map(function(n,i){return"<option value="+i+">"+n+"</option>"}).join("");$("pmo").value=new Date().getMonth();
+ $("pnom").value=PR.nom;$("punit").value=PR.unite}
+function tot(){$("total").textContent=fm(pm($("day").value)+pm($("night").value))}
+function clearForm(){edit=null;$("date").value=today();["fn","pilot","ptyp","pnum","day","night","nature","obs","sa","h1"].forEach(function(i){$(i).value=""});$("land").value=1;fillH2();tot();$("save").textContent="Enregistrer le vol";$("cancel").style.display="none"}
+function topv(f){var c={};E.forEach(function(e){var v=f=="plane"?ptype(e.plane):e[f];if(v)c[v]=(c[v]||0)+1});return Object.keys(c).sort(function(a,b){return c[b]-c[a]})}
+function lists(){[["l-fn","fn"],["l-pilot","pilot"],["l-plane","plane"],["l-nature","nature"]].forEach(function(p){$(p[0]).innerHTML=topv(p[1]).map(function(v){return"<option value=\""+esc(v)+"\">"}).join("")})}
+function years(){var ys={},cur=$("yr").value||String(new Date().getFullYear());E.forEach(function(e){ys[e.date.slice(0,4)]=1});ys[new Date().getFullYear()]=1;
+ $("yr").innerHTML=Object.keys(ys).sort().reverse().map(function(y){return"<option"+(y===cur?" selected":"")+">"+y+"</option>"}).join("")}
+function row(e){return"<div class=e><b>"+dfr(e.date)+" · "+esc(e.plane)+"</b> — "+fm(e.day+e.night)+" h<div class=m>"+esc(e.fn)+" · "+esc(e.pilot)+" · jour "+fm(e.day)+" · nuit "+fm(e.night)+" · "+e.land+" att.</div><div class=m>"+esc(e.nature)+(e.obs?" — "+esc(e.obs):"")+(e.sa?" · Code SA "+esc(e.sa):" · sans code SA")+"</div><div class=x><button class=s data-ed=\""+esc(e.id)+"\">Modifier</button><button class=s data-del=\""+esc(e.id)+"\" style=\"color:var(--rd)\">Supprimer</button></div></div>"}
+function renderLog(){var q=$("q").value.toLowerCase().trim(),s=E.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+ if(q)s=s.filter(function(e){return[e.date,dfr(e.date),e.fn,e.pilot,e.plane,e.nature,e.obs,e.sa].join(" ").toLowerCase().indexOf(q)>-1});
+ var t=sumT(s);$("qc").textContent=s.length+" vol(s) · "+fm(t.d+t.n)+" h";$("list").innerHTML=s.map(row).join("")||"<span class=m>Aucun vol.</span>"}
+function renderSum(){var y=+$("yr").value||new Date().getFullYear(),h="<div class=card>"+bHtml(yearBlocks(y))+"</div>";
+ for(var m=0;m<12;m++){var b=monthBlocks(y,m);if(b.length)h+="<div class=card>"+bHtml(b)+"</div>"}
+ h+="<div class=card>"+bHtml(risacBlocks(y))+"</div>";$("rep").innerHTML=h;var t=sumT(E);
+ $("ak").innerHTML=[[fm(t.d+t.n),"Total (h)"],[t.v,"Vols"],[fm(t.d),"Jour (h)"],[fm(t.n),"Nuit (h)"],[t.l,"Atterrissages"]].map(function(x){return"<div class=k><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("")}
+function renderSA(){$("chips").innerHTML=CAT.map(function(c,i){return"<button class=\"chip"+(fc==i?" on":"")+"\" data-c=\""+i+"\">"+c[0]+" "+esc(c[1])+"</button>"}).join("");
+ $("satb").innerHTML=bHtml(annexBlocks($("saq").value.toLowerCase().trim(),fc,1))}
+function renderAll(){lists();years();renderLog();renderSum();renderSA();$("empty").style.display=E.length?"none":"block"}
+function go(t){document.querySelectorAll(".sec").forEach(function(s){s.classList.toggle("on",s.id==="s-"+t)});document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.dataset.t===t)});window.scrollTo(0,0)}
+// ---------- événements ----------
+$("day").oninput=tot;$("night").oninput=tot;$("h1").onchange=fillH2;$("h2").onchange=function(){if(this.value)$("sa").value=this.value};
+$("cancel").onclick=clearForm;
+$("save").onclick=function(){var e={id:edit||String(Date.now()),date:$("date").value,fn:$("fn").value.trim(),pilot:$("pilot").value.trim(),plane:($("ptyp").value.trim()+" n° "+$("pnum").value.trim()).replace(/ n° $/,""),day:pm($("day").value),night:pm($("night").value),land:parseInt($("land").value)||0,nature:$("nature").value.trim(),obs:$("obs").value.trim(),sa:$("sa").value},m=[];
+ if(!e.date)m.push("date");if(!e.fn)m.push("fonction");if(!e.pilot)m.push("pilote");if(!$("ptyp").value.trim())m.push("type d’avion");if(e.day+e.night<=0)m.push("durée");if(!e.nature)m.push("nature");if(!e.sa)m.push("code SA");
+ if(m.length){toast("À compléter : "+m.join(", "));return}
+ if(edit)E=E.map(function(x){return x.id===edit?e:x});else E.push(e);
+ if(!persist())return;clearForm();renderAll();window.scrollTo(0,0);toast("Vol enregistré ✓");autoSave()};
+$("q").oninput=renderLog;$("yr").onchange=renderSum;$("saq").oninput=renderSA;
+$("pnom").oninput=$("punit").oninput=function(){PR.nom=$("pnom").value.trim();PR.unite=$("punit").value.trim();try{localStorage.setItem(K+".p",JSON.stringify(PR))}catch(e){}renderSum()};
+document.body.addEventListener("click",function(ev){var t=ev.target.closest?ev.target.closest("button"):ev.target;if(!t)return;
+ if(t.dataset.del){var id=t.dataset.del;ask("Supprimer ce vol définitivement ?",function(){E=E.filter(function(e){return e.id!==id});persist();renderAll();toast("Vol supprimé");autoSave()})}
+ if(t.dataset.ed){var e=E.filter(function(x){return x.id===t.dataset.ed})[0];if(!e)return;edit=e.id;$("date").value=e.date;$("fn").value=e.fn;$("pilot").value=e.pilot;$("ptyp").value=ptype(e.plane);$("pnum").value=pnum(e.plane);$("day").value=fm(e.day);$("night").value=fm(e.night);$("land").value=e.land;$("nature").value=e.nature;$("obs").value=e.obs||"";$("h1").value="";fillH2();$("sa").value=e.sa||"";tot();$("save").textContent="Mettre à jour";$("cancel").style.display="block";go("add")}
+ if(t.dataset.c!==undefined){var c=+t.dataset.c;fc=fc==c?-1:c;renderSA()}});
+document.querySelectorAll("nav a").forEach(function(a){a.onclick=function(ev){ev.preventDefault();go(a.dataset.t)}});
+function pad(n){return("0"+(n+1)).slice(-2)}
+$("pdfm").onclick=function(){var y=+$("yr").value,m=+$("pmo").value;if(!monthBlocks(y,m).length)return toast("Aucun vol en "+MN[m]+" "+y);saveFile("carnet-"+y+"-"+pad(m)+".pdf",window.__mkPdf.month(y,m))};
+$("pdfy").onclick=function(){var y=+$("yr").value;saveFile("recapitulatif-annuel-"+y+".pdf",window.__mkPdf.year(y))};
+$("pdfr").onclick=function(){var y=+$("yr").value;saveFile("RISAC-"+y+".pdf",window.__mkPdf.risac(y))};
+$("pdfa").onclick=function(){saveFile("annexe-codes-SA.pdf",window.__mkPdf.annex())};
+function stamp(){var d=new Date();return today()+"_"+("0"+d.getHours()).slice(-2)+"h"+("0"+d.getMinutes()).slice(-2)}
+function autoSave(){if($("auto").value=="1")saveFile("carnet-de-vol_"+stamp()+".json",JSON.stringify(E))}
+try{$("auto").value=localStorage.getItem(K+".a")==="0"?"0":"1"}catch(e){}
+$("auto").onchange=function(){var v=this.value;try{localStorage.setItem(K+".a",v)}catch(e){}toast(v=="1"?"Sauvegarde automatique activée":"Sauvegarde automatique désactivée")};
+$("exp").onclick=function(){saveFile("carnet-de-vol_"+stamp()+".json",JSON.stringify(E))};
+$("csv").onclick=function(){var q=function(v){return"\""+String(v==null?"":v).replace(/"/g,"\"\"")+"\""};saveFile("carnet-de-vol.csv","\ufeffdate;fonction;pilote;avion;jour;nuit;total;atterrissages;nature;observations;code_SA\n"+E.map(function(e){return[e.date,e.fn,e.pilot,e.plane,fm(e.day),fm(e.night),fm(e.day+e.night),e.land,e.nature,e.obs,e.sa].map(q).join(";")}).join("\n"))};
+$("imp").onclick=$("imp2").onclick=function(){$("file").click()};
+$("file").onchange=function(){var f=this.files[0],inp=this;if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d)||!d.every(function(e){return e&&typeof e.date=="string"&&typeof e.day=="number"&&typeof e.night=="number"}))throw 0;
+ ask("Remplacer le carnet actuel ("+E.length+" vols) par la sauvegarde ("+d.length+" vols) ?",function(){E=d.map(function(e,i){return{id:String(e.id||Date.now()+"-"+i),date:e.date,fn:e.fn||"",pilot:e.pilot||"",plane:e.plane||"",day:e.day,night:e.night,land:e.land||0,nature:e.nature||"",obs:e.obs||"",sa:e.sa||""}});persist();renderAll();toast("Sauvegarde importée ✓")})}catch(x){toast("Fichier invalide.")}inp.value=""};r.readAsText(f)};
+init();clearForm();renderAll();
+})();
+</script><script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});navigator.serviceWorker.ready.then(function(){var p=document.getElementById("offs");if(p)p.textContent="✓ Disponible hors ligne"})});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}</script></body></html>
