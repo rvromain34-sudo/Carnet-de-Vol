@@ -3,56 +3,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Carnet de vol</title>
-<meta name="theme-color" content="#1f4e79"><meta name="apple-mobile-web-app-title" content="Carnet de vol"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="claude:search" content="Carnet de vol pour pilote militaire : saisie des vols, carnet consultable, bilans mensuels et annuels en PDF, codes SA et bonifications. Aperçu au style des réglages iOS, sombre ou clair selon l’appareil, avec cartes arrondies, rangées à chevrons et tuiles à icônes.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-title" content="Carnet de vol"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
 <style>
-:root{--bg:#f4f1ea;--card:#fff;--tx:#1d2330;--mut:#6b7280;--ac:#1f4e79;--ac2:#e8eef5;--bd:#d9d4c7;--rd:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1c222c;--tx:#e8eaee;--mut:#97a0ad;--ac:#7fb2e5;--ac2:#243244;--bd:#333c4a;--rd:#ff8a80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12161d;--card:#1c222c;--tx:#e8eaee;--mut:#97a0ad;--ac:#7fb2e5;--ac2:#243244;--bd:#333c4a;--rd:#ff8a80;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,Helvetica,Arial,sans-serif;padding-bottom:96px}
-main{max-width:680px;margin:0 auto;padding:14px}
-h1{font:600 22px Georgia,serif;margin:6px 0 12px}h2{font:600 16px Georgia,serif;margin:6px 0 8px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px;text-transform:uppercase;letter-spacing:.04em}
-input,select{width:100%;min-width:0;height:46px;font:inherit;padding:0 11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
-input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left;line-height:normal;padding:0 11px}
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--tile:light-dark(#f2f2f7,#2c2c2e);--tile2:light-dark(#e5e5ea,#3a3a3c);
+--tx:light-dark(#000,#fff);--mut:light-dark(#6c6c70,#98989f);--sep:light-dark(#d1d1d6,#38383a);--chev:light-dark(#c4c4c7,#5b5b60);
+--ac:light-dark(#007aff,#0a84ff);--ac2:light-dark(rgba(0,122,255,.12),rgba(10,132,255,.2));--ok:light-dark(#34c759,#30d158);--warn:light-dark(#ff9500,#ff9f0a);--rd:light-dark(#ff3b30,#ff453a);
+--hdr:light-dark(rgba(242,242,247,.72),rgba(0,0,0,.6));--bd:var(--sep)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Helvetica,Arial,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;overflow-x:clip}
+header{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));background:var(--hdr);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+header h1{margin:0;text-align:center;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.rb{width:44px;height:44px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;background:light-dark(rgba(255,255,255,.7),rgba(44,44,46,.55));border:.5px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.22));color:var(--tx);box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.rb svg{width:20px;height:20px}
+main{max-width:720px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 0}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 4px 14px}
+h2{font-size:20px;font-weight:600;margin:4px 4px 10px}
+.card{background:var(--card);border-radius:26px;padding:18px 20px;margin-bottom:16px}
+.card>b:first-child{display:block;font-size:20px;font-weight:600;margin-bottom:4px}
+.foot{color:var(--mut);font-size:15px;margin:-6px 20px 20px}.foot a{color:var(--ac);text-decoration:none}
+.lr{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:18px 20px;border-radius:26px;background:var(--card);color:var(--tx);font-weight:400;text-align:left;font-size:17px;margin-bottom:16px}
+.lr .t{flex:1;min-width:0}.lr .t small{display:block;color:var(--mut);font-size:15px;margin-top:2px}.lr .v{color:var(--mut)}
+.chev{width:8px;height:14px;flex:none;color:var(--chev)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none;display:inline-block}.dot.o{background:var(--warn)}.dot.b{background:var(--ac)}
+label{display:block;font-size:15px;color:var(--mut);margin:14px 4px 6px}
+input,select{width:100%;min-width:0;height:48px;font:inherit;font-size:17px;padding:0 14px;border:0;border-radius:14px;background:var(--tile);color:var(--tx);outline:none}
+input:focus,select:focus{box-shadow:0 0 0 2px var(--ac)}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left;line-height:normal}
 input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:0;width:auto}
-input::-webkit-datetime-edit{padding:0;line-height:normal}
-input::-webkit-datetime-edit-fields-wrapper{padding:0}
-.sg{display:block;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin-top:4px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12)}.sg:empty{display:none}.sg button{display:block;width:100%;margin:0;padding:11px 12px;font-size:15px;font-weight:500;border-radius:0;background:transparent;color:var(--tx);text-align:left;border-top:1px solid var(--bd)}.sg button:first-child{border-top:0}.sg b{color:var(--ac)}
-.bar{height:22px;border-radius:11px;background:var(--ac2);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;min-width:4px;border-radius:11px;transition:width .4s}
+input::-webkit-datetime-edit{padding:0;line-height:normal}input::-webkit-datetime-edit-fields-wrapper{padding:0}
+input::placeholder{color:var(--mut);opacity:.7}
+.sg{display:block;border-radius:14px;background:var(--tile);margin-top:6px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25)}.sg:empty{display:none}.sg button{display:block;width:100%;margin:0;padding:13px 14px;font-size:16px;font-weight:400;border-radius:0;background:transparent;color:var(--tx);text-align:left;border-top:.5px solid var(--sep)}.sg button:first-child{border-top:0}.sg b{color:var(--ac)}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-button{font:inherit;border:0;border-radius:12px;padding:13px;background:var(--ac);color:var(--bg);font-weight:600;width:100%;margin-top:14px}
-button.s{background:var(--ac2);color:var(--ac);margin-top:8px}
-.tot{background:var(--ac2);color:var(--ac);border-radius:10px;height:46px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:var(--bg);border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
-nav a{flex:1;text-align:center;padding:11px 2px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);font-size:13px;font-weight:600;text-decoration:none}
-nav a.on{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
+button{font:inherit;border:0;border-radius:16px;padding:15px;background:var(--ac);color:#fff;font-weight:600;width:100%;margin-top:16px;cursor:pointer}
+button.s{background:var(--tile);color:var(--tx);margin-top:10px;font-weight:500;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:15px 16px}
+button.s::after{content:"";width:8px;height:8px;border-top:2px solid var(--chev);border-right:2px solid var(--chev);transform:rotate(45deg);margin-right:4px;flex:none}
+#cancel{justify-content:center;color:var(--rd)}#cancel::after,#mn::after,.e .x button::after{display:none}
+.tot{background:var(--ac2);color:var(--ac);border-radius:14px;height:48px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:19px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;background:var(--hdr);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+nav a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:var(--mut);font-size:11px;font-weight:500;text-decoration:none;border-radius:12px}
+nav a svg{width:26px;height:26px}nav a.on{color:var(--ac)}
 .sec{display:none}.sec.on{display:block}
-.e{border-bottom:1px solid var(--bd);padding:10px 0}.e:last-child{border:0}.m{color:var(--mut);font-size:13px}
-.e .x{display:flex;gap:8px;margin-top:6px}.e .x button{margin:0;padding:6px;font-size:13px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.k{background:var(--ac2);border-radius:10px;padding:10px;text-align:center}.k b{display:block;font-size:20px;color:var(--ac)}.k span{font-size:12px;color:var(--mut)}
-.ov{overflow-x:auto;margin:6px 0 10px}
-.sh{border-collapse:collapse;font-size:12px;min-width:100%}.sh.w{min-width:760px}.sh.nar{min-width:0;width:auto}
-.sh th,.sh td{border:1px solid var(--bd);padding:3px 5px;text-align:center}.sh td.l{text-align:left}
-.sh th{background:var(--ac2);color:var(--ac);font-size:11px}.sh tr.b td{font-weight:700}
-.ckrow{display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px;min-height:30px}.ckrow>label{margin:0}
-.ck{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;color:var(--tx)!important;font-size:15px!important;text-transform:none!important;letter-spacing:0!important}.ck small{color:var(--mut);font-size:11px}
-.cks{display:flex;flex-wrap:nowrap;gap:12px;margin:0}.cks .ck{font-size:14px!important;gap:5px}.cks .ck input{width:20px;height:20px;min-width:20px}
-.ck input{width:22px;height:22px;min-width:22px;padding:0;margin:0;accent-color:var(--ac)}
-.st{display:flex;justify-content:space-between;align-items:baseline;font:600 14px Georgia,serif;color:var(--ac);margin:22px 0 2px;padding-top:12px;border-top:1px solid var(--bd)}.st.first{margin-top:0;padding-top:0;border:0}.st small{font:400 11px -apple-system,system-ui,sans-serif;color:var(--mut)}
-.row.r4{gap:8px}.row.r4 label{text-align:center}
-.chip{width:auto;display:inline-block;margin:3px 4px 3px 0;padding:7px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font-size:13px}
-.chip.on{background:var(--ac2);border-color:var(--ac)}
-.toast{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));background:#1d2330;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:60;display:none;text-align:center}.toast.on{display:block}
-.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:20px}.mod.on{display:flex}
-.box{background:var(--card);border-radius:14px;padding:18px;max-width:420px;width:100%}
-</style></head><body><main>
-<h1>✈︎ Carnet de vol</h1><p class="m" id="offs" style="margin:-8px 0 8px"></p>
+.m{color:var(--mut);font-size:15px}
+#list{padding:6px 0}#list>.m{display:block;padding:14px 20px}
+.e{display:flex;gap:12px;padding:14px 20px;border-bottom:.5px solid var(--sep);align-items:flex-start}.e:last-child{border:0}
+.e .dot{margin-top:6px}.e .t{flex:1;min-width:0}.e .t>b{font-weight:600}.e .h{color:var(--mut);white-space:nowrap}
+.e .m{font-size:14px;margin-top:2px}
+.e .x{display:flex;gap:8px;margin-top:10px}.e .x button{margin:0;padding:8px 14px;font-size:14px;width:auto;border-radius:999px;justify-content:center}.e .x button[data-del]{color:var(--rd)}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.k{background:var(--tile);border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;min-width:0}
+.k i{width:44px;height:44px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff}.k i svg{width:24px;height:24px}
+.k b{display:block;font-size:17px;font-weight:600}.k span{font-size:15px;color:var(--mut)}
+.bon{display:flex;align-items:center;gap:12px}.bon .t{white-space:nowrap}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--tile2);overflow:hidden;min-width:60px}.bar i{display:block;height:100%;min-width:10px;border-radius:5px;background:var(--ok);transition:width .4s}
+.ov{overflow-x:auto;margin:8px 0 12px;border-radius:14px}
+.sh{border-collapse:collapse;font-size:13px;min-width:100%;background:var(--tile)}.sh.w{min-width:760px}.sh.nar{min-width:0;width:auto}
+.sh th,.sh td{border:.5px solid var(--sep);padding:5px 7px;text-align:center}.sh td.l{text-align:left}
+.sh th{background:var(--tile2);color:var(--tx);font-size:12px;font-weight:600}.sh tr.b td{font-weight:700}
+.ckrow{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 6px;min-height:30px}.ckrow>label{margin:0}
+.ck{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;color:var(--tx)!important;font-size:16px!important}
+.cks{display:flex;flex-wrap:wrap;gap:14px;margin:0}.cks .ck{font-size:15px!important;gap:6px}
+.ck input{width:22px;height:22px;min-width:22px;padding:0;margin:0;accent-color:var(--ok)}
+.st{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;margin:28px 0 2px;padding-top:20px;border-top:.5px solid var(--sep)}.st::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none}
+.st.first{margin-top:0;padding-top:0;border:0}.st small{margin-left:auto;font-size:13px;font-weight:400;color:var(--mut);text-align:right}
+.row.r4{gap:8px}.row.r4 label{text-align:center;margin-left:0;margin-right:0}
+.chip{width:auto;display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;border-radius:999px;background:var(--tile);color:var(--tx);font-size:14px;font-weight:500}
+.chip.on{background:var(--ac2);color:var(--ac)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));bottom:calc(84px + env(safe-area-inset-bottom,0px));background:light-dark(rgba(60,60,67,.92),rgba(58,58,60,.92));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;border-radius:16px;padding:13px 16px;font-size:15px;z-index:60;display:none;text-align:center}.toast.on{display:block}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;align-items:center;justify-content:center;padding:20px}.mod.on{display:flex}
+.box{background:light-dark(rgba(242,242,247,.96),rgba(44,44,46,.96));border-radius:22px;padding:20px 18px 14px;max-width:300px;width:100%;text-align:center}.box p{margin:0 0 6px;font-weight:600}
+.box .row button{margin-top:10px}#mn{justify-content:center;background:var(--tile2)}#mo{background:var(--rd)}
+.demo{display:flex;align-items:center;gap:10px;background:var(--ac2);color:var(--ac);border-radius:16px;padding:10px 14px;margin-bottom:16px;font-size:15px}.demo button{width:auto;margin:0 0 0 auto;padding:7px 14px;font-size:14px;border-radius:999px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(min-width:900px){main{max-width:980px;padding-top:28px}
+ #s-add.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}#s-add>.lr,#s-add>#empty,#s-add>.demo,#s-add>p{grid-column:1/-1}
+ #s-add>.card.f{display:contents}#s-add .pa,#s-add .pb{background:var(--card);border-radius:26px;padding:18px 20px;margin-bottom:16px}
+ #s-sum.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}#s-sum #rep{grid-column:1/-1;order:1}
+ .g{grid-template-columns:repeat(3,minmax(0,1fr))}
+ nav{left:50%;right:auto;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));border:.5px solid var(--sep);border-radius:999px;padding:6px 10px;width:440px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+ .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:900px){.pb>.st:first-child{margin-top:0;padding-top:0;border:0}}
+</style></head><body><header><button class="rb" id="back" aria-label="Retour à la saisie"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl">Saisie</h1><span></span></header><main>
+<div class="demo" id="demo" style="display:none"><span class="dot b"></span>Vols d’exemple, rien n’est enregistré<button id="demox">Quitter</button></div>
 
-<section class="sec on" id="s-add"><div class="card" id="empty" style="display:none"><b>Carnet vide</b><p class="m">Si tu avais déjà des vols, ils n’ont pas été conservés sur cet appareil. Importe ta dernière sauvegarde JSON.</p><button id="imp2" class="s">Importer une sauvegarde</button></div>
-<div class="card">
+<section class="sec on" id="s-add"><p class="big">Carnet de vol</p><p class="foot" style="margin:-10px 4px 16px">Version 1.13 <span id="offs"></span></p><button class="lr" id="stat" data-go="log"><span class="dot"></span><span class="t">Enregistré sur cet appareil<small id="stath"></small></span><span class="v" id="statv"></span><svg class=chev viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="card" id="empty" style="display:none"><b>Carnet vide</b><p class="m">Si tu avais déjà des vols, ils n’ont pas été conservés sur cet appareil. Importe ta dernière sauvegarde JSON.</p><button id="imp2" class="s">Importer une sauvegarde</button></div>
+<div class="card f"><div class="pa">
 <div class="st first">Le vol</div>
 <label>1 · Date</label><input type="date" id="date">
 <label>2 · Fonction à bord</label><input id="fn" autocomplete="off"><div class="sg" id="sg-fn"></div>
@@ -65,20 +104,20 @@ nav a.on{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
 <label>8 · Nombre d’atterrissages</label><input id="land" type="number" min="0" inputmode="numeric" value="1">
 <div class="row r4"><div><label>TAG J</label><input id="tj" type="number" min="0" inputmode="numeric" placeholder="0"></div><div><label>TAG N</label><input id="tn" type="number" min="0" inputmode="numeric" placeholder="0"></div><div><label>TR J</label><input id="rj" type="number" min="0" inputmode="numeric" placeholder="0"></div><div><label>TR N</label><input id="rn" type="number" min="0" inputmode="numeric" placeholder="0"></div></div>
 <p class="m" style="margin:6px 0 0">TAG = code SA 70 · TR = code SA 95</p>
-<div class="st">Service aérien</div>
+</div><div class="pb"><div class="st">Service aérien</div>
 <label>9 · Nature du service aérien</label><input id="nature" autocomplete="off"><div class="sg" id="sg-nature"></div>
 <label>10 · Observations</label><input id="obs">
 <div class="ckrow"><label>11 · Code SA</label><div class="cks"><label class="ck" title="Code SA 40"><input type="checkbox" id="c40"><span>FR</span></label><label class="ck" title="Code SA 11"><input type="checkbox" id="c11"><span>STH</span></label><label class="ck" title="Code SA 47"><input type="checkbox" id="c47"><span>AERO</span></label></div></div>
 <select id="sa"></select>
 <label>Aide au code SA</label><select id="h1"></select><select id="h2" style="margin-top:8px"></select>
 <button id="save">Enregistrer le vol</button><button class="s" id="cancel" style="display:none">Annuler la modification</button>
-</div>
+</div></div>
 <datalist id="l-fn"></datalist><datalist id="l-pilot"></datalist><datalist id="l-plane"></datalist><datalist id="l-nature"></datalist></section>
 
-<section class="sec" id="s-log"><div class="card"><input id="q" type="search" placeholder="Rechercher (date, avion, pilote, nature, code SA…)"><div class="m" id="qc" style="margin-top:6px"></div></div><div class="card" id="list"></div></section>
+<section class="sec" id="s-log"><p class="big">Carnet</p><div class="card"><input id="q" type="search" placeholder="Rechercher (date, avion, pilote, nature, code SA…)"><div class="m" id="qc" style="margin-top:6px"></div></div><div class="card" id="list"></div></section>
 
 <section class="sec" id="s-sum">
-<div class="card"><b>Documents PDF</b>
+<p class="big" style="grid-column:1/-1">Bilans</p><div class="card"><b>Documents PDF</b>
 <div class="row"><div><label>Année</label><select id="yr"></select></div><div><label>Mois</label><select id="pmo"></select></div></div>
 <button id="pdfm">PDF · feuille du mois</button><button class="s" id="pdfy">PDF · récapitulatif annuel</button><button class="s" id="pdfr">PDF · RISAC de l’année</button><button class="s" id="pdfa">PDF · annexe codes SA</button>
 <label>Titulaire (en-tête des PDF)</label><input id="pnom" placeholder="Grade, nom, prénom"><input id="punit" placeholder="Unité" style="margin-top:8px"></div>
@@ -87,9 +126,9 @@ nav a.on{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
 <label>Sauvegarde automatique du fichier JSON</label><select id="auto"><option value="1">Oui : après chaque vol enregistré ou supprimé</option><option value="0">Non : seulement à la demande</option></select><button class="s" id="exp">Sauvegarder (JSON)</button><button class="s" id="csv">Exporter en CSV</button><button class="s" id="imp">Importer une sauvegarde</button><input type="file" id="file" accept=".json,application/json" style="display:none"></div>
 </section>
 
-<section class="sec" id="s-sa"><div class="card"><h2>Codes SA et coefficients</h2><input id="saq" type="search" placeholder="Un mot ou un code : planeur, secours, 20…"><div id="chips" style="margin-top:8px"></div></div><div class="card" id="satb"></div></section>
+<section class="sec" id="s-sa"><p class="big">Codes SA</p><div class="card"><b>Codes SA et coefficients</b><input id="saq" type="search" placeholder="Un mot ou un code : planeur, secours, 20…"><div id="chips" style="margin-top:8px"></div></div><div class="card" id="satb"></div></section>
 </main>
-<nav><a href="#" class="on" data-t="add">Saisie</a><a href="#" data-t="log">Carnet</a><a href="#" data-t="sum">Bilans</a><a href="#" data-t="sa">Codes SA</a></nav>
+<nav><a href="#" class="on" data-t="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" stroke-width="2.2"/><rect x="2.5" y="2.5" width="19" height="19" rx="6"/></svg>Saisie</a><a href="#" data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h11a2 2 0 012 2v14a2 2 0 01-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/></svg>Carnet</a><a href="#" data-t="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Bilans</a><a href="#" data-t="sa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg>Codes SA</a></nav>
 <div class="toast" id="toast"></div>
 <div class="mod" id="mod"><div class="box"><p id="mtxt"></p><div class="row"><button class="s" id="mn">Annuler</button><button id="mo">Confirmer</button></div></div></div>
 <script>
@@ -98,7 +137,7 @@ var K="carnetvol.v1",E=[],PR={nom:"",unite:""},edit=null,fc=-1,tt;
 function $(i){return document.getElementById(i)}
 try{E=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){E=[]}
 try{PR=Object.assign(PR,JSON.parse(localStorage.getItem(K+".p")||"{}"))}catch(e){}
-function persist(){try{localStorage.setItem(K,JSON.stringify(E));return 1}catch(e){toast("Sauvegarde locale impossible : exporte ton carnet.");return 0}}
+var DEMO=0;function persist(){if(DEMO)return 1;try{localStorage.setItem(K,JSON.stringify(E));return 1}catch(e){toast("Sauvegarde locale impossible : exporte ton carnet.");return 0}}
 function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(tt);tt=setTimeout(function(){t.className="toast"},3500)}
 function ask(msg,ok){$("mtxt").textContent=msg;$("mod").className="mod on";$("mo").onclick=function(){$("mod").className="mod";ok()};$("mn").onclick=function(){$("mod").className="mod"}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -109,8 +148,8 @@ function zc(n){return n?n:""}
 function dfr(d){return d.split("-").reverse().join("/")}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 var MN=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
-function ptype(p){var t=String(p||"").replace(/\s+n[°o]\.?\s*\S*$/i,"").trim();return t||String(p||"")}
-function pnum(p){var t=ptype(p);return String(p||"").slice(t.length).replace(/^\s*n[°o]\.?\s*/i,"")}
+function ptype(p){var t=String(p||"").replace(/\s+(?:n°|no\.?(?=\s*\d))\s*.*$/i,"").trim();return t||String(p||"")}
+function pnum(p){var t=ptype(p);return String(p||"").slice(t.length).replace(/^\s*(?:n°|no\.?)\s*/i,"")}
 var CAT=[["Opérations / zone hostile","#c0392b","🔴"],["Essais type nouveau","#8e44ad","🟣"],["Combat et entraînement","#2471a3","🔵"],["Transport et autres","#1e8449","🟢"],["Hélicoptères","#d35400","🟠"],["Secours","#b7950b","🟡"],["Forfaits et divers","#566573","⚪"]].map(function(c){return[c[2],c[0],c[1]]});
 // CAT[i] = [emoji, nom, couleur]
 var SA=[['10','Opération / zone hostile — avion de combat',[6,8,8,10],0],['11','Opération / zone hostile — hélicoptère d’intervention',[6,8,8,10],0],['12','Opération / zone hostile — transport et autres',[4,8,4,10],0],
@@ -123,6 +162,7 @@ var SA=[['10','Opération / zone hostile — avion de combat',[6,8,8,10],0],['11
 ['90/96','Parachute non homologué (1 h)',[10,12,0,0],6],['91/97','Parachute à ouverture retardée (1 h)',[8,10,10,10],6],['92/98','Parachute à ouverture normale (1 h)',[3,8,6,10],6]],SAD={};
 SA.forEach(function(s){SAD[s[0]]=s});
 function cf(c){return c?c:"–"}
+function r6(x){return Math.round(x*1e6)/1e6}
 // ---------- données ----------
 function R(c,o){return Object.assign({c:c},o||{})}
 function sel(f,sim){return E.filter(function(e){return !!e.sim==!!sim&&f(e)}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
@@ -147,7 +187,7 @@ function risacBlocks(y){var L=sel(function(e){return e.date.slice(0,4)==y}),A={}
   if(on){T[0]+=h1*c[0];T[1]+=h1*c[1];T[2]+=h2*c[2];T[3]+=h2*c[3];td+=a[0];tn+=a[1]}
   return R(on?[s[1],s[0],fm(a[0]),cf(c[0]),(h1*c[0]).toFixed(1),cf(c[1]),(h1*c[1]).toFixed(1),fm(a[1]),cf(c[2]),(h2*c[2]).toFixed(1),cf(c[3]),(h2*c[3]).toFixed(1)]:[s[1],s[0],"",cf(c[0]),"",cf(c[1]),"","",cf(c[2]),"",cf(c[3]),""],{b:on,f:on?CAT[s[3]][2]:null})});
  rows.push(R(["TOTAL GÉNÉRAL","",fm(td),"",T[0].toFixed(1),"",T[1].toFixed(1),fm(tn),"",T[2].toFixed(1),"",T[3].toFixed(1)],{b:1}));
- var Rr=T[0]+T[2],Dd=T[1]+T[3];
+ var Rr=r6(T[0]+T[2]),Dd=r6(T[1]+T[3]);
  return[{k:"h",t:"Relevé individuel des services aériens commandés donnant droit à bonifications — "+y},
  {k:"p",t:(PR.nom?"Titulaire : "+PR.nom+"   ":"")+(PR.unite?"Unité : "+PR.unite+"   ":"")+"Période : du 01/01/"+y+" au 31/12/"+y},
  {k:"t",w:[27,6,7,5,6,5,6,7,5,6,5,6],fs:7.5,hf:6.5,wide:1,left:[0],head:[[{t:"Services aériens",rs:3},{t:"Code SA",rs:3},{t:"JOUR",cs:5},{t:"NUIT",cs:5}],[{t:"Durée",rs:2},{t:"Retraite",cs:2},{t:"Décorations",cs:2},{t:"Durée",rs:2},{t:"Retraite",cs:2},{t:"Décorations",cs:2}],["Coef.","Décompte","Coef.","Décompte","Coef.","Décompte","Coef.","Décompte"]],rows:rows},
@@ -220,7 +260,8 @@ function init(){$("sa").innerHTML="<option value=\"\">Choisir le code SA…</opt
  $("pmo").innerHTML=MN.map(function(n,i){return"<option value="+i+">"+n+"</option>"}).join("");$("pmo").value=new Date().getMonth();
  $("pnom").value=PR.nom;$("punit").value=PR.unite}
 function tot(){$("total").textContent=fm(pm($("day").value)+pm($("night").value))}
-function clearForm(){edit=null;$("date").value=today();["fn","pilot","ptyp","pnum","day","night","nature","obs","sa","h1","tj","tn","rj","rn"].forEach(function(i){$(i).value=""});$("sim").checked=false;$("land").value=1;fillH2();tot();sgAll();$("save").textContent="Enregistrer le vol";$("cancel").style.display="none"}
+var dset="";
+function clearForm(){edit=null;$("date").value=dset=today();["fn","pilot","ptyp","pnum","day","night","nature","obs","sa","h1","tj","tn","rj","rn"].forEach(function(i){$(i).value=""});$("sim").checked=false;$("land").value=1;fillH2();tot();sgAll();$("save").textContent="Enregistrer le vol";$("cancel").style.display="none"}
 function sgVals(k){var q=$(k).value.trim().toLowerCase(),c={},n=E.length,t=$("ptyp").value.trim().toLowerCase();
  E.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).forEach(function(e,i){var v=k=="ptyp"?ptype(e.plane):k=="pnum"?pnum(e.plane):e[k];if(!v)return;if(k=="pnum"&&t&&ptype(e.plane).toLowerCase()!=t)return;c[v]=(c[v]||0)+1+(i>=n-5?2:0)});
  return Object.keys(c).sort(function(a,b){var pa=q&&a.toLowerCase().indexOf(q)==0?0:1,pb=q&&b.toLowerCase().indexOf(q)==0?0:1;return pa-pb||c[b]-c[a]}).filter(function(v){var l=v.toLowerCase();return l!=q&&(!q||l.indexOf(q)>-1)}).slice(0,6)}
@@ -228,25 +269,27 @@ var act=null;
 function sgRender(k){var q=$(k).value.trim().toLowerCase(),el=$("sg-"+k);if(act!==k){el.innerHTML="";return}
  el.innerHTML=sgVals(k).map(function(v){var l=v.toLowerCase(),i=q?l.indexOf(q):-1,h=i>=0?esc(v.slice(0,i))+"<b>"+esc(v.slice(i,i+q.length))+"</b>"+esc(v.slice(i+q.length)):esc(v);return"<button class=sgb data-sg=\""+k+"\" data-v=\""+esc(v)+"\">"+h+"</button>"}).join("")}
 function sgAll(){act=null;["fn","pilot","ptyp","pnum","nature"].forEach(sgRender)}
-function bon(y){var T=0,A=agg(sel(function(e){return e.date.slice(0,4)==y}));Object.keys(A).forEach(function(c){var s=SAD[c];if(s)T+=A[c][0]/60*s[2][0]+A[c][1]/60*s[2][2]});return T}
-function barHtml(y){var R=bon(y),d=Math.min(Math.round(R),730),pc=Math.min(R/730,1)*100,hue=Math.round(pc<50?pc*0.6:30+(pc-50)*1.8);
- return"<div class=card><b>Bonification retraite "+y+"</b><div class=bar><i style=\"width:"+pc.toFixed(1)+"%;background:hsl("+hue+",75%,42%)\"></i></div><div class=m>"+d+" j sur 730 j (2 ans) · "+Math.round(pc)+" %"+(d>=730?" · maximum atteint ✓":"")+"</div></div>"}
+function bon(y){var T=0,A=agg(sel(function(e){return e.date.slice(0,4)==y}));Object.keys(A).forEach(function(c){var s=SAD[c];if(s)T+=A[c][0]/60*s[2][0]+A[c][1]/60*s[2][2]});return r6(T)}
+function barHtml(y){var R=bon(y),d=Math.min(Math.round(R),730),pc=Math.min(R/730,1)*100;
+ return"<div class=card><div class=bon><span class=t>Bonification "+y+"</span><div class=bar><i style=\"width:"+pc.toFixed(1)+"%\"></i></div><span class=m>"+d+" sur 730 j</span></div><div class=m style=\"margin-top:8px\">"+Math.round(pc)+" % du plafond retraite"+(d>=730?" · maximum atteint ✓":"")+"</div></div>"}
 function topv(f){var c={};E.forEach(function(e){var v=f=="plane"?ptype(e.plane):e[f];if(v)c[v]=(c[v]||0)+1});return Object.keys(c).sort(function(a,b){return c[b]-c[a]})}
 function lists(){[["l-fn","fn"],["l-pilot","pilot"],["l-plane","plane"],["l-nature","nature"]].forEach(function(p){$(p[0]).innerHTML=topv(p[1]).map(function(v){return"<option value=\""+esc(v)+"\">"}).join("")})}
 function years(){var ys={},cur=$("yr").value||String(new Date().getFullYear());E.forEach(function(e){ys[e.date.slice(0,4)]=1});ys[new Date().getFullYear()]=1;
  $("yr").innerHTML=Object.keys(ys).sort().reverse().map(function(y){return"<option"+(y===cur?" selected":"")+">"+y+"</option>"}).join("")}
-function row(e){return"<div class=e><b>"+dfr(e.date)+" · "+esc(e.plane)+(e.sim?" · SIMULATEUR":"")+"</b> — "+fm(e.day+e.night)+" h<div class=m>"+esc(e.fn)+" · "+esc(e.pilot)+" · jour "+fm(e.day)+" · nuit "+fm(e.night)+" · "+e.land+" att."+(e.tj||e.tn||e.rj||e.rn?" · TAG "+(e.tj||0)+"J/"+(e.tn||0)+"N · TR "+(e.rj||0)+"J/"+(e.rn||0)+"N":"")+"</div><div class=m>"+esc(e.nature)+(e.obs?" — "+esc(e.obs):"")+(e.sa?" · Code SA "+esc(e.sa):(e.sim?"":" · sans code SA"))+"</div><div class=x><button class=s data-ed=\""+esc(e.id)+"\">Modifier</button><button class=s data-del=\""+esc(e.id)+"\" style=\"color:var(--rd)\">Supprimer</button></div></div>"}
+function row(e){return"<div class=e><span class=\"dot"+(e.sim?" b":e.sa?"":" o")+"\"></span><div class=t><b>"+dfr(e.date)+" · "+esc(e.plane)+(e.sim?" · simulateur":"")+"</b><div class=m>"+esc(e.fn)+" · "+esc(e.pilot)+" · jour "+fm(e.day)+" · nuit "+fm(e.night)+" · "+e.land+" att."+(e.tj||e.tn||e.rj||e.rn?" · TAG "+(e.tj||0)+"J/"+(e.tn||0)+"N · TR "+(e.rj||0)+"J/"+(e.rn||0)+"N":"")+"</div><div class=m>"+esc(e.nature)+(e.obs?" — "+esc(e.obs):"")+(e.sa?" · Code SA "+esc(e.sa):(e.sim?"":" · sans code SA"))+"</div><div class=x><button class=s data-ed=\""+esc(e.id)+"\">Modifier</button><button class=s data-del=\""+esc(e.id)+"\" >Supprimer</button></div></div><span class=h>"+fm(e.day+e.night)+" h</span></div>"}
 function renderLog(){var q=$("q").value.toLowerCase().trim(),s=E.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
  if(q)s=s.filter(function(e){return[e.date,dfr(e.date),e.fn,e.pilot,e.plane,e.nature,e.obs,e.sa].join(" ").toLowerCase().indexOf(q)>-1});
  var t=sumT(s);$("qc").textContent=s.length+" vol(s) · "+fm(t.d+t.n)+" h";$("list").innerHTML=s.map(row).join("")||"<span class=m>Aucun vol.</span>"}
+var TI=[["linear-gradient(#5ac8fa,#007aff)",'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'],["linear-gradient(#64d2ff,#0a84ff)",'<path d="M3 14l8-3V5a1.5 1.5 0 013 0v6l7 3v2l-7-1.5V18l2 1.5V21l-3.5-1L9 21v-1.5l2-1.5v-3.5L3 16z"/>'],["linear-gradient(#ffd60a,#ff9f0a)",'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'],["linear-gradient(#5e5ce6,#3634a3)",'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>'],["linear-gradient(#30d158,#248a3d)",'<path d="M3 20h18M5 16l14-4M8 12l-3-6 2-.5 5 4.5"/>']];
 function renderSum(){var y=+$("yr").value||new Date().getFullYear(),h=barHtml(y)+"<div class=card>"+bHtml(yearBlocks(y))+"</div>";var ysm=yearBlocks(y,1);if(ysm.length)h+="<div class=card>"+bHtml(ysm)+"</div>";
  for(var m=0;m<12;m++){var b=monthBlocks(y,m).concat(monthBlocks(y,m,1));if(b.length)h+="<div class=card>"+bHtml(b)+"</div>"}
  h+="<div class=card>"+bHtml(risacBlocks(y))+"</div>";$("rep").innerHTML=h;var t=sumT(E.filter(function(e){return !e.sim}));
- $("ak").innerHTML=[[fm(t.d+t.n),"Total (h)"],[t.v,"Vols"],[fm(t.d),"Jour (h)"],[fm(t.n),"Nuit (h)"],[t.l,"Atterrissages"]].map(function(x){return"<div class=k><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("")}
+ $("ak").innerHTML=[[fm(t.d+t.n),"Total (h)"],[t.v,"Vols"],[fm(t.d),"Jour (h)"],[fm(t.n),"Nuit (h)"],[t.l,"Atterrissages"]].map(function(x,i){return"<div class=k><i style=\"background:"+TI[i][0]+"\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">"+TI[i][1]+"</svg></i><div style=\"min-width:0\"><b>"+x[0]+"</b><span>"+x[1]+"</span></div></div>"}).join("")}
 function renderSA(){$("chips").innerHTML=CAT.map(function(c,i){return"<button class=\"chip"+(fc==i?" on":"")+"\" data-c=\""+i+"\">"+c[0]+" "+esc(c[1])+"</button>"}).join("");
  $("satb").innerHTML=bHtml(annexBlocks($("saq").value.toLowerCase().trim(),fc,1))}
-function renderAll(){lists();years();renderLog();renderSum();renderSA();sgAll();$("empty").style.display=E.length?"none":"block"}
-function go(t){document.querySelectorAll(".sec").forEach(function(s){s.classList.toggle("on",s.id==="s-"+t)});document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.dataset.t===t)});window.scrollTo(0,0)}
+function renderAll(){var st=sumT(E.filter(function(e){return !e.sim}));$("statv").textContent=E.length+" vol"+(E.length>1?"s":"");$("stath").textContent=fm(st.d+st.n)+" h de vol au total";lists();years();renderLog();renderSum();renderSA();sgAll();$("empty").style.display=E.length?"none":"block"}
+var TT={add:"Saisie",log:"Carnet",sum:"Bilans",sa:"Codes SA"};
+function go(t){$("ttl").textContent=TT[t];$("back").style.visibility=t=="add"?"hidden":"visible";document.querySelectorAll(".sec").forEach(function(s){s.classList.toggle("on",s.id==="s-"+t)});document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.dataset.t===t)});window.scrollTo(0,0)}
 // ---------- événements ----------
 $("day").oninput=tot;$("night").oninput=tot;$("h1").onchange=fillH2;$("h2").onchange=function(){if(this.value)$("sa").value=this.value;syncQ()};
 var QK={c40:"40",c11:"11",c47:"47"};
@@ -255,19 +298,22 @@ Object.keys(QK).forEach(function(k){$(k).onchange=function(){if(this.checked)$("
 $("sa").onchange=syncQ;
 $("cancel").onclick=clearForm;["fn","pilot","ptyp","pnum","nature"].forEach(function(k){$(k).addEventListener("focus",function(){var o=act;act=k;if(o&&o!==k)sgRender(o);sgRender(k)});$(k).addEventListener("input",function(){act=k;sgRender(k)})});
 document.addEventListener("click",function(ev){var e=ev.target;if(act&&!(e.closest&&e.closest(".sg"))&&!(e.dataset&&e.dataset.sg)&&e.id!==act){var o=act;act=null;sgRender(o)}});
-$("save").onclick=function(){var e={id:edit||String(Date.now()),date:$("date").value,fn:$("fn").value.trim(),pilot:$("pilot").value.trim(),plane:($("ptyp").value.trim()+" n° "+$("pnum").value.trim()).replace(/ n° $/,""),day:pm($("day").value),night:pm($("night").value),land:parseInt($("land").value)||0,tj:parseInt($("tj").value)||0,tn:parseInt($("tn").value)||0,rj:parseInt($("rj").value)||0,rn:parseInt($("rn").value)||0,nature:$("nature").value.trim(),obs:$("obs").value.trim(),sa:$("sa").value,sim:$("sim").checked},m=[];
+$("save").onclick=function(){var e={id:edit||String(Date.now()),date:$("date").value,fn:$("fn").value.trim(),pilot:$("pilot").value.trim(),plane:($("ptyp").value.trim()+" n° "+$("pnum").value.trim()).replace(/ n° $/,""),day:pm($("day").value),night:pm($("night").value),land:nn($("land").value),tj:nn($("tj").value),tn:nn($("tn").value),rj:nn($("rj").value),rn:nn($("rn").value),nature:$("nature").value.trim(),obs:$("obs").value.trim(),sa:$("sa").value,sim:$("sim").checked},m=[];
  if(!e.date)m.push("date");if(!e.fn)m.push("fonction");if(!e.pilot)m.push("pilote");if(!$("ptyp").value.trim())m.push("type d’avion");if(e.day+e.night<=0)m.push("durée");if(!e.nature)m.push("nature");if(!e.sa&&!e.sim)m.push("code SA");
+ if(["day","night","land","tj","tn","rj","rn"].some(function(i){var v=$(i).value;return /-/.test(v)||$(i).validity&&$(i).validity.badInput})){toast("Valeur négative ou invalide : corrige les durées, atterrissages, TAG ou TR.");return}
  if(m.length){toast("À compléter : "+m.join(", "));return}
- if(edit)E=E.map(function(x){return x.id===edit?e:x});else E.push(e);
+ if(edit&&E.some(function(x){return x.id===edit}))E=E.map(function(x){return x.id===edit?e:x});else E.push(e);
  if(!persist())return;clearForm();renderAll();window.scrollTo(0,0);toast("Vol enregistré ✓");autoSave()};
+["day","night","land","tj","tn","rj","rn"].forEach(function(i){$(i).addEventListener("keydown",function(ev){if(ev.key=="-"||ev.key=="e"||ev.key=="E"||ev.key=="+")ev.preventDefault()});$(i).addEventListener("input",function(){if(/-/.test(this.value)){this.value=this.value.replace(/-/g,"");if(i=="day"||i=="night")tot()}})});
 $("q").oninput=renderLog;$("yr").onchange=renderSum;$("saq").oninput=renderSA;
 $("pnom").oninput=$("punit").oninput=function(){PR.nom=$("pnom").value.trim();PR.unite=$("punit").value.trim();try{localStorage.setItem(K+".p",JSON.stringify(PR))}catch(e){}renderSum()};
 document.body.addEventListener("click",function(ev){var t=ev.target.closest?ev.target.closest("button"):ev.target;if(!t)return;
- if(t.dataset.del){var id=t.dataset.del;ask("Supprimer ce vol définitivement ?",function(){E=E.filter(function(e){return e.id!==id});persist();renderAll();toast("Vol supprimé");autoSave()})}
+ if(t.dataset.del){var id=t.dataset.del;ask("Supprimer ce vol définitivement ?",function(){E=E.filter(function(e){return e.id!==id});if(edit===id)clearForm();persist();renderAll();toast("Vol supprimé");autoSave()})}
  if(t.dataset.ed){var e=E.filter(function(x){return x.id===t.dataset.ed})[0];if(!e)return;edit=e.id;$("date").value=e.date;$("fn").value=e.fn;$("pilot").value=e.pilot;$("ptyp").value=ptype(e.plane);$("pnum").value=pnum(e.plane);$("day").value=fm(e.day);$("night").value=fm(e.night);$("sim").checked=!!e.sim;$("land").value=e.land;$("tj").value=e.tj||"";$("tn").value=e.tn||"";$("rj").value=e.rj||"";$("rn").value=e.rn||"";$("nature").value=e.nature;$("obs").value=e.obs||"";$("h1").value="";fillH2();$("sa").value=e.sa||"";syncQ();tot();sgAll();$("save").textContent="Mettre à jour";$("cancel").style.display="block";go("add")}
  if(t.dataset.sg){var k=t.dataset.sg;$(k).value=t.dataset.v;act=null;sgRender(k);if(k=="ptyp")$("pnum").focus();return}
  if(t.dataset.c!==undefined){var c=+t.dataset.c;fc=fc==c?-1:c;renderSA()}});
 document.querySelectorAll("nav a").forEach(function(a){a.onclick=function(ev){ev.preventDefault();go(a.dataset.t)}});
+function nn(v){v=parseInt(v)||0;return v<0?0:v}
 function pad(n){return("0"+(n+1)).slice(-2)}
 $("pdfm").onclick=function(){var y=+$("yr").value,m=+$("pmo").value;if(!monthBlocks(y,m).length&&!monthBlocks(y,m,1).length)return toast("Aucun vol en "+MN[m]+" "+y);saveFile("carnet-"+y+"-"+pad(m)+".pdf",window.__mkPdf.month(y,m))};
 $("pdfy").onclick=function(){var y=+$("yr").value;saveFile("recapitulatif-annuel-"+y+".pdf",window.__mkPdf.year(y))};
@@ -278,10 +324,15 @@ function autoSave(){if($("auto").value=="1")saveFile("carnet-de-vol_"+stamp()+".
 try{$("auto").value=localStorage.getItem(K+".a")==="0"?"0":"1"}catch(e){}
 $("auto").onchange=function(){var v=this.value;try{localStorage.setItem(K+".a",v)}catch(e){}toast(v=="1"?"Sauvegarde automatique activée":"Sauvegarde automatique désactivée")};
 $("exp").onclick=function(){saveFile("carnet-de-vol_"+stamp()+".json",JSON.stringify(E))};
-$("csv").onclick=function(){var q=function(v){return"\""+String(v==null?"":v).replace(/"/g,"\"\"")+"\""};saveFile("carnet-de-vol.csv","\ufeffdate;fonction;pilote;avion;jour;nuit;total;simulateur;atterrissages;tag_j;tag_n;tr_j;tr_n;nature;observations;code_SA\n"+E.map(function(e){return[e.date,e.fn,e.pilot,e.plane,fm(e.day),fm(e.night),fm(e.day+e.night),e.sim?"oui":"non",e.land,e.tj||0,e.tn||0,e.rj||0,e.rn||0,e.nature,e.obs,e.sa].map(q).join(";")}).join("\n"))};
+function dc(n){return fm(n).replace(".",",")}
+$("csv").onclick=function(){var q=function(v){return"\""+String(v==null?"":v).replace(/"/g,"\"\"")+"\""};saveFile("carnet-de-vol.csv","\ufeffdate;fonction;pilote;avion;jour;nuit;total;simulateur;atterrissages;tag_j;tag_n;tr_j;tr_n;nature;observations;code_SA\n"+E.map(function(e){return[e.date,e.fn,e.pilot,e.plane,dc(e.day),dc(e.night),dc(e.day+e.night),e.sim?"oui":"non",e.land,e.tj||0,e.tn||0,e.rj||0,e.rn||0,e.nature,e.obs,e.sa].map(q).join(";")}).join("\n"))};
 $("imp").onclick=$("imp2").onclick=function(){$("file").click()};
 $("file").onchange=function(){var f=this.files[0],inp=this;if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d)||!d.every(function(e){return e&&typeof e.date=="string"&&typeof e.day=="number"&&typeof e.night=="number"}))throw 0;
- ask("Remplacer le carnet actuel ("+E.length+" vols) par la sauvegarde ("+d.length+" vols) ?",function(){E=d.map(function(e,i){return{id:String(e.id||Date.now()+"-"+i),date:e.date,fn:e.fn||"",pilot:e.pilot||"",plane:e.plane||"",day:e.day,night:e.night,sim:!!e.sim,land:e.land||0,tj:e.tj||0,tn:e.tn||0,rj:e.rj||0,rn:e.rn||0,nature:e.nature||"",obs:e.obs||"",sa:e.sa||""}});persist();renderAll();toast("Sauvegarde importée ✓")})}catch(x){toast("Fichier invalide.")}inp.value=""};r.readAsText(f)};
-init();clearForm();renderAll();
+ ask("Remplacer le carnet actuel ("+E.length+" vols) par la sauvegarde ("+d.length+" vols) ?",function(){E=d.map(function(e,i){return{id:String(e.id||Date.now()+"-"+i),date:e.date,fn:e.fn||"",pilot:e.pilot||"",plane:e.plane||"",day:Math.max(0,e.day),night:Math.max(0,e.night),sim:!!e.sim,land:nn(e.land),tj:nn(e.tj),tn:nn(e.tn),rj:nn(e.rj),rn:nn(e.rn),nature:e.nature||"",obs:e.obs||"",sa:e.sa||""}});if(edit)clearForm();persist();renderAll();toast("Sauvegarde importée ✓")})}catch(x){toast("Fichier invalide.")}inp.value=""};r.readAsText(f)};
+document.addEventListener("visibilitychange",function(){if(document.hidden)return;var t=today();if(t!==dset){if(!edit&&$("date").value===dset)$("date").value=t;dset=t;years();$("pmo").value=new Date().getMonth();renderSum()}});
+$("back").onclick=function(){go("add")};$("stat").onclick=function(){go("log")};
+function dm(on){DEMO=on;$("demo").style.display=on?"flex":"none";if(on){var y=new Date().getFullYear(),P=["Rafale B n° 312","Rafale B n° 305","Alphajet n° E45","TBM 700 n° 117"],S=["20","20","21","35"],F=["Pilote","Pilote","Instructeur","Copilote"],N=["Entraînement combat","Défense aérienne","Instruction","Liaison"];E=[];for(var i=0;i<14;i++){var k=i%4,m=Math.min(new Date().getMonth(),Math.floor(i*12/14)),d=1+(i*7)%27;E.push({id:"d"+i,date:y+"-"+("0"+(m+1)).slice(-2)+"-"+("0"+d).slice(-2),fn:F[k],pilot:"Cne Martin",plane:P[k],day:60+(i%3)*30,night:i%3==2?60:0,land:1+(i%2),tj:0,tn:0,rj:0,rn:0,nature:N[k],obs:"",sa:S[k],sim:false})}E.push({id:"ds",date:y+"-"+("0"+(new Date().getMonth()+1)).slice(-2)+"-02",fn:"Pilote",pilot:"Cne Martin",plane:"Rafale n° SIM1",day:90,night:0,land:0,tj:0,tn:0,rj:0,rn:0,nature:"Procédures d’urgence",obs:"",sa:"",sim:true})}else{try{E=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){E=[]}}clearForm();renderAll()}
+$("demob").onclick=function(){dm(1);toast("Vols d’exemple affichés, rien n’est enregistré")};$("demox").onclick=function(){dm(0)};
+init();clearForm();renderAll();go("add");
 })();
-</script><script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});navigator.serviceWorker.ready.then(function(){var p=document.getElementById("offs");if(p)p.textContent="✓ Disponible hors ligne"})});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}</script></body></html>
+</script><script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});navigator.serviceWorker.ready.then(function(){var p=document.getElementById("offs");if(p)p.textContent="· disponible hors ligne ✓"})});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}</script></body></html>
