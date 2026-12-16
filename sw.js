@@ -1,4 +1,4 @@
-var C="carnet-v17",F=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+var C="carnet-v18",F=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F.map(function(u){return new Request(u,{cache:"reload"})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!=C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){if(e.request.method!="GET")return;var nav=e.request.mode=="navigate"||/\/(index\.html)?$/.test(new URL(e.request.url).pathname);
