@@ -1,6 +1,6 @@
 // Test 2 : l'appli calcule-t-elle les bonnes journées de bonification (retraite) ?
 // On ouvre la vraie appli dans un navigateur invisible, avec des vols fictifs,
-// puis on lit le compteur « Bonif. » de l'accueil.
+// puis on lit le compteur « Bonif. » de l'accueil (exact) et le RISAC des Bilans (arrondi).
 // Lancer : node tests/test-bonifications.js
 const { chromium } = require('playwright');
 const path = require('path');
@@ -16,29 +16,31 @@ function vol(o) {
 
 // Chaque cas : des vols + le nombre de journées attendu, calculé à la main
 // avec le tableau de l'annexe II (heures × coefficient retraite, arrondi).
+// Chaque cas : des vols, puis deux résultats calculés à la main avec l'annexe II :
+//   - accueil : valeur exacte (heures × coefficient retraite), plafonnée à 730, sans arrondi ;
+//   - RISAC   : la même valeur arrondie à l'unité la plus voisine (point 3 de l'instruction).
 const CAS = [
-  ['10 h de jour, code 20 (coef. 5)', [vol({ sa: '20', jour: 10 })], 50],
-  ['2 h de nuit, code 20 (coef. 7)', [vol({ sa: '20', nuit: 2 })], 14],
-  ['4 h de jour, code 35 (coef. 0,5)', [vol({ sa: '35', jour: 4 })], 2],
-  ['3 h jour + 1 h nuit, code 30 (2 et 4)', [vol({ sa: '30', jour: 3, nuit: 1 })], 10],
-  ['2 TAG jour + 1 TAG nuit (1 h chacun, code 70 : 8 et 10)', [vol({ sa: '', tj: 2, tn: 1 })], 26],
-  ['1 TR jour + 1 TR nuit (1 h chacun, code 95 : 3 et 6)', [vol({ sa: '', rj: 1, rn: 1 })], 9],
-  ['Arrondi au-dessus : 3 h jour code 35 = 1,5 → 2', [vol({ sa: '35', jour: 3 })], 2],
-  ['Arrondi au-dessus : 1 h jour code 35 = 0,5 → 1', [vol({ sa: '35', jour: 1 })], 1],
-  ['Arrondi en dessous : 0,8 h jour code 35 = 0,4 → 0', [vol({ sa: '35', jour: 0.8 })], 0],
-  ['Arrondi au-dessus : 0,9 h jour code 80 + 0,1 h code 35 = 0,5 → 1', [vol({ sa: '80', jour: 0.9 }), vol({ sa: '35', jour: 0.1 })], 1],
-  ['Pas d’arrondi par vol : 3 vols de 0,4 = 1,2 → 1', [0, 1, 2].map(i => vol({ sa: '35', jour: 0.8, date: AN + '-04-0' + (i + 1) })), 1],
-  ['Pas d’arrondi par vol : 4 vols de 0,4 = 1,6 → 2', [0, 1, 2, 3].map(i => vol({ sa: '35', jour: 0.8, date: AN + '-04-0' + (i + 1) })), 2],
-  ['Simulateur 10 h code 20 : non compté', [vol({ sa: '20', jour: 10, sim: true })], 0],
-  ['Vol sans code SA : non compté', [vol({ sa: '', jour: 5 })], 0],
-  ['Plafond : 200 h de nuit code 20 = 1400 → 730', [vol({ sa: '20', nuit: 200 })], 730],
-  ['Vol d’une autre année : non compté', [vol({ sa: '20', jour: 10, date: (AN - 1) + '-06-01' })], 0],
+  ['10 h de jour, code 20 (coef. 5)', [vol({ sa: '20', jour: 10 })], 50, 50],
+  ['2 h de nuit, code 20 (coef. 7)', [vol({ sa: '20', nuit: 2 })], 14, 14],
+  ['4 h de jour, code 35 (coef. 0,5)', [vol({ sa: '35', jour: 4 })], 2, 2],
+  ['3 h jour + 1 h nuit, code 30 (2 et 4)', [vol({ sa: '30', jour: 3, nuit: 1 })], 10, 10],
+  ['2 TAG jour + 1 TAG nuit (1 h chacun, code 70 : 8 et 10)', [vol({ sa: '', tj: 2, tn: 1 })], 26, 26],
+  ['1 TR jour + 1 TR nuit (1 h chacun, code 95 : 3 et 6)', [vol({ sa: '', rj: 1, rn: 1 })], 9, 9],
+  ['3 h jour code 35 = 1,5', [vol({ sa: '35', jour: 3 })], 1.5, 2],
+  ['1 h jour code 35 = 0,5', [vol({ sa: '35', jour: 1 })], 0.5, 1],
+  ['0,8 h jour code 35 = 0,4', [vol({ sa: '35', jour: 0.8 })], 0.4, 0],
+  ['3 vols de 0,4 = 1,2 (pas d’arrondi par vol)', [1, 2, 3].map(i => vol({ sa: '35', jour: 0.8, date: AN + '-04-0' + i })), 1.2, 1],
+  ['4 vols de 0,4 = 1,6 (pas d’arrondi par vol)', [1, 2, 3, 4].map(i => vol({ sa: '35', jour: 0.8, date: AN + '-04-0' + i })), 1.6, 2],
+  ['Simulateur 10 h code 20 : non compté', [vol({ sa: '20', jour: 10, sim: true })], 0, 0],
+  ['Vol sans code SA : non compté', [vol({ sa: '', jour: 5 })], 0, 0],
+  ['Plafond : 200 h de nuit code 20 = 1400 → 730', [vol({ sa: '20', nuit: 200 })], 730, 730],
+  ['Vol d’une autre année : non compté à l’accueil', [vol({ sa: '20', jour: 10, date: (AN - 1) + '-06-01' })], 0, null],
 ];
 
 (async () => {
   const navigateur = await chromium.launch();
   let erreurs = 0;
-  for (const [nom, vols, attendu] of CAS) {
+  for (const [nom, vols, attenduAccueil, attenduRisac] of CAS) {
     const page = await navigateur.newPage();
     await page.addInitScript(v => {
       if (!sessionStorage.getItem('init')) {
@@ -48,10 +50,17 @@ const CAS = [
       }
     }, vols);
     await page.goto(URL);
-    const texte = await page.textContent('#bonv');       // ex. « 50 / 730 j · 7 % »
-    const obtenu = parseInt(texte, 10);
-    if (obtenu === attendu) console.log(`✓ ${nom} → ${obtenu} j`);
-    else { erreurs++; console.log(`✗ ${nom} → attendu ${attendu} j, obtenu ${obtenu} j (« ${texte} »)`); }
+    // Accueil : « 1,2 / 730 j · 0 % »
+    const texte = await page.textContent('#bonv');
+    const accueil = parseFloat(texte.replace(',', '.'));
+    // RISAC affiché dans Bilans : ligne « Retraite (plafonnée…) », dernière colonne « 1 j »
+    const risac = await page.evaluate(() => {
+      const td = [...document.querySelectorAll('td')].find(c => c.textContent.startsWith('Retraite (plafonnée'));
+      return td ? parseInt(td.parentElement.lastElementChild.textContent, 10) : null;
+    });
+    const ok = accueil === attenduAccueil && (attenduRisac === null || risac === attenduRisac);
+    if (ok) console.log(`✓ ${nom} → accueil ${accueil} · RISAC ${risac ?? '–'} j`);
+    else { erreurs++; console.log(`✗ ${nom} → attendu accueil ${attenduAccueil} · RISAC ${attenduRisac} ; obtenu accueil ${accueil} · RISAC ${risac}`); }
     await page.close();
   }
   await navigateur.close();
