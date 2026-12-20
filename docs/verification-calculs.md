@@ -41,7 +41,17 @@ L'instruction *rappelle* les coefficients ; ceux qui font foi sont fixés par le
 du 8 juin 1967 et du 30 juin 1971. Leur version en vigueur sur Légifrance n'a pas pu être
 consultée (accès automatique refusé). À vérifier.
 
+## Où sont les calculs
+
+Toutes les règles (table des codes SA, forfaits, plafond, arrondi) sont dans `calculs.js`.
+`index.html` ne fait que les afficher. Pour changer une règle, on change `calculs.js`,
+puis on relance les tests.
+
 ## Tests automatiques
 
-- `node tests/test-coefficients.js` : compare le tableau de l'appli à `tests/reference-annexe2.json`.
-- `node tests/test-bonifications.js` : ouvre l'appli avec des vols fictifs et contrôle 15 cas calculés (valeur exacte à l'accueil, valeur arrondie dans le RISAC) à la main.
+Tout lancer : `npm test`
+
+- `tests/test-coefficients.js` : compare la table de `calculs.js` à `tests/reference-annexe2.json` (annexe II).
+- `tests/test-calculs.js` : teste les formules seules (retraite, décorations, forfaits, arrondi, plafond).
+- `tests/test-bonifications.js` : ouvre l'appli avec des vols fictifs et contrôle 15 cas
+  (valeur exacte à l'accueil, valeur arrondie dans le RISAC).

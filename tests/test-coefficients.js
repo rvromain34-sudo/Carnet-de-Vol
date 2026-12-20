@@ -1,15 +1,11 @@
 // Test 1 : les coefficients de l'appli sont-ils identiques au tableau officiel ?
 // Lancer : node tests/test-coefficients.js
 const fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const ref = require('./reference-annexe2.json').codes;
 
-// On lit le tableau SA directement dans le code de l'appli.
-const bloc = html.slice(html.indexOf('var SA=['), html.indexOf(',SAD={}'));
+// On lit la table des codes SA directement dans calculs.js.
 const appli = {};
-for (const m of bloc.matchAll(/\['([^']+)','[^']+',\[([^\]]+)\],\d\]/g)) {
-  appli[m[1]] = m[2].split(',').map(Number);
-}
+for (const ligne of require('../calculs.js').CODES_SA) appli[ligne[0]] = ligne[2];
 
 let erreurs = 0;
 for (const code of Object.keys(ref)) {
