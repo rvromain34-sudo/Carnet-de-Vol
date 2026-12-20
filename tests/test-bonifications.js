@@ -27,6 +27,8 @@ const CAS = [
   ['Arrondi au-dessus : 1 h jour code 35 = 0,5 → 1', [vol({ sa: '35', jour: 1 })], 1],
   ['Arrondi en dessous : 0,8 h jour code 35 = 0,4 → 0', [vol({ sa: '35', jour: 0.8 })], 0],
   ['Arrondi au-dessus : 0,9 h jour code 80 + 0,1 h code 35 = 0,5 → 1', [vol({ sa: '80', jour: 0.9 }), vol({ sa: '35', jour: 0.1 })], 1],
+  ['Pas d’arrondi par vol : 3 vols de 0,4 = 1,2 → 1', [0, 1, 2].map(i => vol({ sa: '35', jour: 0.8, date: AN + '-04-0' + (i + 1) })), 1],
+  ['Pas d’arrondi par vol : 4 vols de 0,4 = 1,6 → 2', [0, 1, 2, 3].map(i => vol({ sa: '35', jour: 0.8, date: AN + '-04-0' + (i + 1) })), 2],
   ['Simulateur 10 h code 20 : non compté', [vol({ sa: '20', jour: 10, sim: true })], 0],
   ['Vol sans code SA : non compté', [vol({ sa: '', jour: 5 })], 0],
   ['Plafond : 200 h de nuit code 20 = 1400 → 730', [vol({ sa: '20', nuit: 200 })], 730],

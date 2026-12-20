@@ -26,8 +26,8 @@ articles L. 12 d) et R. 20 ; arrêtés du 10 février 1967, du 8 juin 1967 et du
 
 1. **Arrondi.** « Le produit ainsi obtenu, arrondi à l'heure la plus voisine » (point 3).
    Règle retenue : arrondi classique (décimale de 0 à 4 vers le bas, de 5 à 9 vers le haut).
-   L'appli l'applique déjà (testé). Le texte ne dit pas si l'on arrondit ligne par ligne :
-   l'appli arrondit le total annuel. À confirmer avec un RISAC homologué.
+   Pas d'arrondi vol par vol : les décomptes s'additionnent (3 vols de 0,4 = 1,2),
+   un seul arrondi sur le total de l'année. L'appli applique les deux règles (testé).
 2. **Année bissextile.** Plafond fixe de 730 j, sans cas particulier (choix retenu).
 3. **Sauts en parachute.** L'appli n'a pas de compteur de sauts (1 saut = 1 h, point 2.2) :
    un saut serait compté à la durée du vol. Non corrigé à ce jour.
@@ -41,4 +41,4 @@ consultée (accès automatique refusé). À vérifier.
 ## Tests automatiques
 
 - `node tests/test-coefficients.js` : compare le tableau de l'appli à `tests/reference-annexe2.json`.
-- `node tests/test-bonifications.js` : ouvre l'appli avec des vols fictifs et contrôle 14 cas calculés à la main.
+- `node tests/test-bonifications.js` : ouvre l'appli avec des vols fictifs et contrôle 16 cas calculés à la main.
