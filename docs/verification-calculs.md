@@ -1,0 +1,43 @@
+# Vérification des calculs de bonification
+
+Date du contrôle : 20 décembre 2026 · Version de l'appli contrôlée : 1.22
+
+## Texte de référence
+
+Instruction n° 1150/ARM/DRH-AAE/SDEPRH-HEM/BPRH-CA du 22 octobre 2021 relative aux
+bonifications pour services aériens commandés prévues par le code des pensions civiles
+et militaires de retraite. Publiée au Bulletin officiel des armées, BOC n° 9 du 4 février 2022.
+
+Base légale citée par l'instruction : code des pensions civiles et militaires de retraite,
+articles L. 12 d) et R. 20 ; arrêtés du 10 février 1967, du 8 juin 1967 et du 30 juin 1971.
+
+## Résultat
+
+| Point contrôlé | Source dans l'instruction | Résultat |
+|---|---|---|
+| 24 codes SA et leurs 4 coefficients | Annexe II (tableau) | Conforme |
+| Décompte = heures × coefficient | Point 3 | Conforme |
+| TAG (code 70) et TR (code 95) = 1 h chacun | Point 2.2 | Conforme |
+| Plafond retraite de 730 j par année civile | Point 1 : « limite de deux ans par année civile » | Conforme |
+| Simulateur non compté | Point 1.1 : services « à bord d'aéronefs » | Conforme |
+| Parachute non homologué : pas de coefficient de nuit | Annexe II, case vide | Conforme |
+
+## Points non tranchés par le texte
+
+1. **Arrondi.** « Le produit ainsi obtenu, arrondi à l'heure la plus voisine » (point 3).
+   L'appli arrondit le total annuel. Le texte ne dit pas si l'on arrondit ligne par ligne.
+   À confirmer en comparant avec un RISAC homologué.
+2. **Année bissextile.** « Deux ans » = 730 j dans l'appli. 731 j possible : non précisé.
+3. **Sauts en parachute.** L'appli n'a pas de compteur de sauts (1 saut = 1 h, point 2.2) :
+   un saut serait compté à la durée du vol. Non corrigé à ce jour.
+
+## Limite de ce contrôle
+
+L'instruction *rappelle* les coefficients ; ceux qui font foi sont fixés par les arrêtés
+du 8 juin 1967 et du 30 juin 1971. Leur version en vigueur sur Légifrance n'a pas pu être
+consultée (accès automatique refusé). À vérifier.
+
+## Tests automatiques
+
+- `node tests/test-coefficients.js` : compare le tableau de l'appli à `tests/reference-annexe2.json`.
+- `node tests/test-bonifications.js` : ouvre l'appli avec des vols fictifs et contrôle 10 cas calculés à la main.
