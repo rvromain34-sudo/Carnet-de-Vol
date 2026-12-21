@@ -3,6 +3,6 @@
   "private": true,
   "description": "Carnet de vol : appli web hors ligne",
   "scripts": {
-    "test": "node tests/test-coefficients.js && node tests/test-calculs.js && node tests/test-bonifications.js && node tests/test-sauvegarde.js"
+    "test": "node tests/test-coefficients.js && node tests/test-calculs.js && node tests/test-bonifications.js && node tests/test-sauvegarde.js && node tests/test-copies.js"
   }
 }
