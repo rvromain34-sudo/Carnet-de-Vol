@@ -1,0 +1,25 @@
+{
+  "source": "Arrêté interministériel du 30 juin 1971, article 2 (modifié par l'arrêté du 11 avril 2002), tableau A « Personnels militaires », version en vigueur au 21/12/2026 sur Légifrance",
+  "ordre": ["retraite jour", "retraite nuit"],
+  "note": "Cet arrêté fixe les coefficients de RETRAITE (jour, nuit). 0 = case vide. Les coefficients décorations relèvent de l'arrêté du 8 juin 1967.",
+  "rubriques": {
+    "1a Opérations / zones hostiles, avions de combat et hélicoptères d'intervention": { "codes": ["10", "11"], "coef": [6, 8] },
+    "1b Opérations / zones hostiles, transport et autres": { "codes": ["12"], "coef": [4, 4] },
+    "2 Vols d'essais": { "codes": ["60", "61", "62", "63"], "coef": [8, 10] },
+    "3 Avions de combat à réaction": { "codes": ["20"], "coef": [5, 7] },
+    "4 Avions d'entraînement à réaction": { "codes": ["21"], "coef": [2, 3] },
+    "5 Avions de combat à hélice": { "codes": ["22"], "coef": [2, 4] },
+    "6a Transport, préparation au combat": { "codes": ["30"], "coef": [2, 4] },
+    "6b Transport, autre mission": { "codes": ["35"], "coef": [0.5, 1] },
+    "7a Hélicoptères, préparation au combat": { "codes": ["40"], "coef": [2, 4] },
+    "7b Hélicoptères, liaison": { "codes": ["45"], "coef": [1, 2] },
+    "8 Mission de secours": { "codes": ["50", "55", "57"], "coef": [3, 4] },
+    "9 Catapulte / plate-forme mobile (1 h)": { "codes": ["70"], "coef": [8, 10] },
+    "10a Parachute non homologué (1 h)": { "codes": ["90/96"], "coef": [10, 0] },
+    "10b Parachute à ouverture retardée (1 h)": { "codes": ["91/97"], "coef": [8, 10] },
+    "10c Parachute normal (1 h)": { "codes": ["92/98"], "coef": [3, 6] },
+    "11 Vol en planeur": { "codes": ["80"], "coef": [0.5, 2] },
+    "12 Vols suivis d'une descente en rappel ou par treuillage": { "codes": ["47"], "coef": [3, 6] },
+    "13 Descente en rappel ou par treuillage (1 h)": { "codes": ["95"], "coef": [3, 6] }
+  }
+}
