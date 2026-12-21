@@ -1,4 +1,4 @@
-var C="carnet-v37",F=["./","index.html","calculs.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+var C="carnet-v38",F=["./","index.html","calculs.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 var OFF='<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:17px -apple-system,sans-serif;padding:60px 24px;text-align:center;background:#000;color:#fff">Carnet de vol<br><br><small>Pas encore disponible hors ligne. Ouvre l’appli une fois avec internet.</small></body>';
 function clean(r){if(!r||!r.redirected)return Promise.resolve(r);return r.blob().then(function(b){return new Response(b,{status:200,statusText:"OK",headers:{"Content-Type":r.headers.get("Content-Type")||"text/html; charset=utf-8"}})})}
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return Promise.all(F.map(function(u){return fetch(new Request(u,{cache:"reload"})).then(function(r){if(!r.ok)throw 0;return clean(r)}).then(function(r){return c.put(u,r)}).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
