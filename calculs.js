@@ -50,8 +50,38 @@
   var SAD = {};
   CODES_SA.forEach(function (ligne) { SAD[ligne[0]] = ligne; });
 
-  // Plafond retraite : « dans la limite de deux ans par année civile » (point 1).
-  var PLAFOND_RETRAITE = 730;
+  // ---------------------------------------------------------------
+  // Rubriques du RISAC (arrêté du 30 juin 1971, article 2 ; formulaire RISAC, modèle 6).
+  // Une rubrique = une ligne du RISAC. Plusieurs codes SA peuvent partager une rubrique
+  // (ex. 10 et 11) : leurs heures s'additionnent sur la même ligne.
+  // ---------------------------------------------------------------
+  var RUBRIQUES = [
+    ['1A', 'Opérations / zones hostiles — avions de combat et hélicoptères d’intervention', ['10', '11']],
+    ['1B', 'Opérations / zones hostiles — transport et autres appareils', ['12']],
+    ['2', 'Vols d’essais (type nouveau ou dispositifs nouveaux)', ['60', '61', '62', '63']],
+    ['3', 'Avions de combat à réaction', ['20']],
+    ['4', 'Avions d’entraînement à réaction', ['21']],
+    ['5', 'Avions de combat à hélice', ['22']],
+    ['6A', 'Transport et autres avions — préparation au combat', ['30']],
+    ['6B', 'Transport et autres avions — autre mission', ['35']],
+    ['7A', 'Hélicoptères — préparation au combat', ['40']],
+    ['7B', 'Hélicoptères — autre mission (liaison)', ['45']],
+    ['8', 'Mission de secours (tous aéronefs)', ['50', '55', '57']],
+    ['9', 'Catapulte / plate-forme mobile (1 h)', ['70']],
+    ['10A', 'Parachute non homologué (1 h)', ['90/96']],
+    ['10B', 'Parachute à ouverture retardée (1 h)', ['91/97']],
+    ['10C', 'Parachute à ouverture normale (1 h)', ['92/98']],
+    ['11', 'Vol en planeur', ['80']],
+    ['12', 'Vols suivis d’une descente en rappel ou par treuillage', ['47']],
+    ['13', 'Descente en rappel ou par treuillage (1 h)', ['95']]
+  ];
+
+  // Durées du RISAC : 1 mois = 30 jours, 1 an = 360 jours (constaté sur un RISAC homologué).
+  var JOURS_PAR_MOIS = 30, JOURS_PAR_AN = 360;
+
+  // Plafond : « dans la limite de deux ans par année civile » (instruction 1150, point 1).
+  // 2 ans de 360 jours = 720 jours. Appliqué à la retraite et aux décorations, comme sur le RISAC.
+  var PLAFOND_RETRAITE = 2 * JOURS_PAR_AN;
 
   // Forfaits : chaque acte compte pour 1 h de vol, quelle que soit sa durée (point 2.2).
   //   tj / tn = TAG jour / nuit -> code 70 ; rj / rn = TR jour / nuit -> code 95
@@ -117,25 +147,55 @@
   function bonificationRetraite(vols) { return decomptes(vols).total.retraite; }
 
   // ---------------------------------------------------------------
-  // 4. Journées du RISAC : « arrondi à l'heure la plus voisine » (point 3)
-  //    Arrondi classique, une seule fois sur le total de l'année :
-  //    décimale de 0 à 4 vers le bas, de 5 à 9 vers le haut.
-  //    Le plafond de 730 j ne s'applique qu'à la retraite.
+  // 4. RISAC : « Les produits ainsi obtenus, arrondis à l'heure la plus voisine,
+  //    représentent un nombre de journées de bonifications » (arrêté de 1971, article 4).
+  //    - une ligne par rubrique : heures de jour × coef. jour + heures de nuit × coef. nuit ;
+  //    - arrondi classique de chaque ligne (0 à 4 vers le bas, 5 à 9 vers le haut) ;
+  //    - total = somme des lignes arrondies ; puis plafond de 720 j.
   // ---------------------------------------------------------------
-  function journeesRetraite(decompte) { return Math.min(Math.round(decompte), PLAFOND_RETRAITE); }
-  function journeesDecorations(decompte) { return Math.round(decompte); }
+  function arrondi(x) { return Math.round(precision(x)); }
 
-  // Affichage de la valeur exacte, plafonnée : 1.2 -> « 1,2 » ; 50 -> « 50 »
+  function risac(vols) {
+    var d = decomptes(vols).parCode, lignes = [];
+    var total = { retraite: 0, decorations: 0, minutesJour: 0, minutesNuit: 0 };
+    RUBRIQUES.forEach(function (rub) {
+      var l = { rubrique: rub[0], intitule: rub[1], codes: rub[2], minutesJour: 0, minutesNuit: 0, retraiteExacte: 0, decorationsExacte: 0 };
+      rub[2].forEach(function (code) {
+        var x = d[code]; if (!x) return;
+        l.minutesJour += x.minutesJour; l.minutesNuit += x.minutesNuit;
+        l.retraiteExacte += x.retraiteJour + x.retraiteNuit;
+        l.decorationsExacte += x.decorationsJour + x.decorationsNuit;
+      });
+      l.coef = SAD[rub[2][0]][2];
+      l.active = l.minutesJour + l.minutesNuit > 0;
+      l.retraite = arrondi(l.retraiteExacte);
+      l.decorations = arrondi(l.decorationsExacte);
+      total.retraite += l.retraite; total.decorations += l.decorations;
+      total.minutesJour += l.minutesJour; total.minutesNuit += l.minutesNuit;
+      lignes.push(l);
+    });
+    total.retraiteRetenue = Math.min(total.retraite, PLAFOND_RETRAITE);
+    total.decorationsRetenue = Math.min(total.decorations, PLAFOND_RETRAITE);
+    return { lignes: lignes, total: total };
+  }
+
+  // Jours -> [ans, mois, jours] avec 1 an = 360 j et 1 mois = 30 j. Ex. 1090 -> [3, 0, 10]
+  function anMoisJour(jours) {
+    var a = Math.floor(jours / JOURS_PAR_AN), r = jours - a * JOURS_PAR_AN, m = Math.floor(r / JOURS_PAR_MOIS);
+    return [a, m, r - m * JOURS_PAR_MOIS];
+  }
+
+  // Accueil : valeur exacte, sans arrondi, plafonnée à 720 : 1.2 -> « 1,2 » ; 50 -> « 50 »
   function affichageExact(valeur) {
     var v = Math.round(Math.min(valeur, PLAFOND_RETRAITE) * 10) / 10;
     return v.toFixed(1).replace('.', ',').replace(/,0$/, '');
   }
 
   var Calculs = {
-    CODES_SA: CODES_SA, SAD: SAD, PLAFOND_RETRAITE: PLAFOND_RETRAITE, FORFAITS: FORFAITS,
+    CODES_SA: CODES_SA, SAD: SAD, RUBRIQUES: RUBRIQUES, PLAFOND_RETRAITE: PLAFOND_RETRAITE, FORFAITS: FORFAITS,
+    JOURS_PAR_AN: JOURS_PAR_AN, JOURS_PAR_MOIS: JOURS_PAR_MOIS,
     precision: precision, cumulParCode: cumulParCode, decomptes: decomptes,
-    bonificationRetraite: bonificationRetraite,
-    journeesRetraite: journeesRetraite, journeesDecorations: journeesDecorations,
+    bonificationRetraite: bonificationRetraite, risac: risac, anMoisJour: anMoisJour,
     affichageExact: affichageExact
   };
 

@@ -17,8 +17,8 @@ function vol(o) {
 // Chaque cas : des vols + le nombre de journées attendu, calculé à la main
 // avec le tableau de l'annexe II (heures × coefficient retraite, arrondi).
 // Chaque cas : des vols, puis deux résultats calculés à la main avec l'annexe II :
-//   - accueil : valeur exacte (heures × coefficient retraite), plafonnée à 730, sans arrondi ;
-//   - RISAC   : la même valeur arrondie à l'unité la plus voisine (point 3 de l'instruction).
+//   - accueil : valeur exacte (heures × coefficient retraite), plafonnée à 720, sans arrondi ;
+//   - RISAC   : bonifications retraite retenues, en jours (lignes arrondies une à une, plafond 720).
 const CAS = [
   ['10 h de jour, code 20 (coef. 5)', [vol({ sa: '20', jour: 10 })], 50, 50],
   ['2 h de nuit, code 20 (coef. 7)', [vol({ sa: '20', nuit: 2 })], 14, 14],
@@ -33,7 +33,7 @@ const CAS = [
   ['4 vols de 0,4 = 1,6 (pas d’arrondi par vol)', [1, 2, 3, 4].map(i => vol({ sa: '35', jour: 0.8, date: AN + '-04-0' + i })), 1.6, 2],
   ['Simulateur 10 h code 20 : non compté', [vol({ sa: '20', jour: 10, sim: true })], 0, 0],
   ['Vol sans code SA : non compté', [vol({ sa: '', jour: 5 })], 0, 0],
-  ['Plafond : 200 h de nuit code 20 = 1400 → 730', [vol({ sa: '20', nuit: 200 })], 730, 730],
+  ['Plafond : 200 h de nuit code 20 = 1400 → 720', [vol({ sa: '20', nuit: 200 })], 720, 720],
   ['Vol d’une autre année : non compté à l’accueil', [vol({ sa: '20', jour: 10, date: (AN - 1) + '-06-01' })], 0, null],
 ];
 
@@ -50,13 +50,15 @@ const CAS = [
       }
     }, vols);
     await page.goto(URL);
-    // Accueil : « 1,2 / 730 j · 0 % »
+    // Accueil : « 1,2 / 720 j · 0 % »
     const texte = await page.textContent('#bonv');
     const accueil = parseFloat(texte.replace(',', '.'));
-    // RISAC affiché dans Bilans : ligne « Retraite (plafonnée…) », dernière colonne « 1 j »
+    // RISAC affiché dans Bilans : ligne « Bonifications retenues… », colonnes Retraite An / Mois / Jour
     const risac = await page.evaluate(() => {
-      const td = [...document.querySelectorAll('td')].find(c => c.textContent.startsWith('Retraite (plafonnée'));
-      return td ? parseInt(td.parentElement.lastElementChild.textContent, 10) : null;
+      const td = [...document.querySelectorAll('td')].find(c => c.textContent.startsWith('Bonifications retenues'));
+      if (!td) return null;
+      const [a, m, j] = [1, 2, 3].map(i => parseInt(td.parentElement.children[i].textContent, 10));
+      return a * 360 + m * 30 + j;
     });
     const ok = accueil === attenduAccueil && (attenduRisac === null || risac === attenduRisac);
     if (ok) console.log(`✓ ${nom} → accueil ${accueil} · RISAC ${risac ?? '–'} j`);

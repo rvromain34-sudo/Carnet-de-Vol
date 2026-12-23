@@ -18,21 +18,31 @@ articles L. 12 d) et R. 20 ; arrêtés du 10 février 1967, du 8 juin 1967 et du
 | 24 codes SA et leurs 4 coefficients | Annexe II (tableau) | Conforme |
 | Décompte = heures × coefficient | Point 3 | Conforme |
 | TAG (code 70) et TR (code 95) = 1 h chacun | Point 2.2 | Conforme |
-| Plafond retraite de 730 j par année civile | Point 1 : « limite de deux ans par année civile » | Conforme |
+| Plafond de 2 ans par année civile = 720 j (années de 360 j) | Point 1 + RISAC homologué | Conforme depuis 1.27 |
 | Simulateur non compté | Point 1.1 : services « à bord d'aéronefs » | Conforme |
 | Parachute non homologué : pas de coefficient de nuit | Annexe II, case vide | Conforme |
 
+## Comparaison avec un RISAC homologué (23/12/2026)
+
+Heures d'un RISAC officiel saisies dans l'appli : résultats **identiques** ligne par ligne
+(1A : 335 / 437 ; 7A : 252 / 308 ; 9 : 184 / 224 ; 12 : 319 / 679 ; totaux 1090 / 1648).
+Ce RISAC a fixé trois règles, appliquées depuis la version 1.27 :
+
+1. **Arrondi par rubrique** : heures de jour × coef. jour + heures de nuit × coef. nuit,
+   arrondi classique de chaque ligne, puis total des lignes arrondies (arrêté de 1971, art. 4).
+   Les codes d'une même rubrique partagent une ligne (ex. 10 et 11 → 1A).
+2. **Décompte en années, mois et jours** : 1 an = 360 j, 1 mois = 30 j (1090 j = 3 ans 0 mois 10 j).
+3. **Plafond de 2 ans = 720 j** (et non 730), pour la retraite **et** les décorations.
+
+Choix du titulaire : la ligne A « bonifications pour des causes autres que les SA » n'est
+pas prise en compte. L'accueil garde la valeur exacte, sans arrondi, plafonnée à 720 j.
+
+Écart relevé sur le formulaire : décorations du parachute à ouverture normale indiquées 3 / 6,
+contre 8 / 10 dans l'instruction 1150. Le texte officiel est conservé (sans effet : pas de sauts).
+
 ## Points non tranchés par le texte
 
-1. **Arrondi.** « Le produit ainsi obtenu, arrondi à l'heure la plus voisine » (point 3).
-   Choix retenu :
-   - **RISAC** (PDF et Bilans) : conforme au texte. Les décomptes s'additionnent sans arrondi
-     par vol (3 vols de 0,4 = 1,2), puis un seul arrondi classique sur le total annuel (1,2 → 1 j ;
-     décimale de 0 à 4 vers le bas, de 5 à 9 vers le haut).
-   - **Ailleurs dans l'appli** (accueil, barre des Bilans) : valeur exacte, sans arrondi (1,2 j).
-   - **À vérifier** sur un RISAC homologué quand le titulaire en aura un.
-2. **Année bissextile.** Plafond fixe de 730 j, sans cas particulier (choix retenu).
-3. **Sauts en parachute.** L'appli n'a pas de compteur de sauts (1 saut = 1 h, point 2.2) :
+1. **Sauts en parachute.** L'appli n'a pas de compteur de sauts (1 saut = 1 h, point 2.2) :
    un saut serait compté à la durée du vol. Non corrigé à ce jour.
 
 ## Arrêté du 30 juin 1971 (texte qui fait foi pour la retraite)

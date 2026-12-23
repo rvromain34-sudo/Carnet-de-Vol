@@ -1,6 +1,6 @@
 # État du projet : Carnet de vol
 
-Mise à jour : 21 décembre 2026 · Version en service : **1.26**
+Mise à jour : 23 décembre 2026 · Version en service : **1.27**
 
 ## En bref
 
@@ -41,24 +41,20 @@ et calculer les bonifications pour services aériens commandés.
 | Coefficients retraite (24 codes SA) | Arrêté du 30 juin 1971 (fait foi) + instruction 1150 | ✔ Conformes |
 | Coefficients décorations | Instruction 1150, annexe II (arrêté de 1967 introuvable) | ✔ Conformes |
 | Forfaits TAG (code 70) et TR (code 95) = 1 h chacun | Instruction 1150, point 2.2 | ✔ |
-| Plafond retraite 730 j par année civile, fixe | Instruction 1150, point 1 | ✔ |
+| Plafond 2 ans = 720 j (années de 360 j), retraite et décorations | Instruction 1150, point 1 + RISAC homologué | ✔ |
+| Arrondi par rubrique, décompte en ans / mois / jours | Arrêté de 1971, art. 4 + RISAC homologué | ✔ |
 | Simulateur non compté | Instruction 1150, point 1.1 | ✔ |
 
 ## Décisions du titulaire (règles métier)
 
-- **Accueil et barre des Bilans** : bonification **exacte**, sans arrondi (ex. 1,2 j).
-- **RISAC** : décomptes additionnés sans arrondi par vol, puis **un seul arrondi** classique
-  sur le total annuel (0 à 4 vers le bas, 5 à 9 vers le haut).
-- **Années bissextiles** : pas de cas particulier, plafond fixe de 730 j.
+- **Accueil et barre des Bilans** : bonification **exacte**, sans arrondi (ex. 1,2 j), plafonnée à 720 j.
+- **RISAC** : conforme au formulaire officiel (voir `docs/verification-calculs.md`).
+- **Ligne A du RISAC** (bonifications pour d'autres causes que les SA) : non prise en compte.
 - **Sauts en parachute** : pas de compteur de sauts (le titulaire ne saute pas).
 
 ## Point ouvert
 
-**L'arrondi du RISAC : ligne par ligne ou sur le total ?** L'article 4 de l'arrêté de 1971 dit
-« les produits […] arrondis », au pluriel, rubrique par rubrique. Cela laisse penser à un arrondi
-**par ligne**, alors que l'appli arrondit le total. À trancher avec un **RISAC homologué** :
-- si les décomptes y sont des nombres entiers ligne par ligne, corriger `calculs.js` ;
-- comparer le total des journées avec le RISAC de l'appli pour la même année.
+Aucun point de calcul ouvert : le RISAC homologué a tranché l'arrondi et le plafond.
 
 ## Protection des données (versions 1.25 et 1.26)
 
@@ -91,3 +87,4 @@ sauvegardés, `.u` copie d'annulation, `.s` copies de secours.
 | — | Coefficients retraite vérifiés sur l'arrêté de 1971 (fiche et tests seulement) |
 | 1.25 | Rappel de sauvegarde, import sécurisé et annulable |
 | 1.26 | Copies de secours internes |
+| 1.27 | RISAC conforme au formulaire officiel : arrondi par rubrique, ans / mois / jours, plafond 720 j |
