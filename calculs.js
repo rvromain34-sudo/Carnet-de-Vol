@@ -191,7 +191,11 @@
     return v.toFixed(1).replace('.', ',').replace(/,0$/, '');
   }
 
+  // Version de ce fichier : index.html vérifie qu'il a bien reçu la même (voir « mise à jour »).
+  var VERSION = '1.28';
+
   var Calculs = {
+    VERSION: VERSION,
     CODES_SA: CODES_SA, SAD: SAD, RUBRIQUES: RUBRIQUES, PLAFOND_RETRAITE: PLAFOND_RETRAITE, FORFAITS: FORFAITS,
     JOURS_PAR_AN: JOURS_PAR_AN, JOURS_PAR_MOIS: JOURS_PAR_MOIS,
     precision: precision, cumulParCode: cumulParCode, decomptes: decomptes,
