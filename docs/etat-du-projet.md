@@ -89,7 +89,7 @@ sauvegardés, `.u` copie d'annulation, `.s` copies de secours.
 | 1.26 | Copies de secours internes |
 | 1.27 | RISAC conforme au formulaire officiel : arrondi par rubrique, ans / mois / jours, plafond 720 j |
 | 1.28 | Mise à jour fiable : calculs.js toujours relu sur internet, contrôle de version au démarrage, attente au lieu d'erreur |
-| 1.29 | PDF mensuel : nature en majuscules, observations en plus petit |
+| 1.29 | PDF : nature en majuscules, observations en plus petit, données centrées verticalement |
 
 ## Règle pour chaque nouvelle version
 

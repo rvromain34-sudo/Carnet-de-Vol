@@ -452,7 +452,7 @@ function PDF(land,sc,rsv){sc=sc||1;var W=land?842:595,H=land?595:842,M=28,pg=[],
   var cf=sp.cf||{};function fz(i){return cf[i]?cf[i]*sc:fs}
   sp.rows.forEach(function(rw){var ls=rw.c.map(function(t,i){return wrap(t,cw[i]-4,fz(i),rw.b)}),h=Math.max.apply(0,ls.map(function(a,i){return a.length*fz(i)*1.2}))+4;
    if(y+h>BL){np();head()}
-   rw.c.forEach(function(t,i){rect(cx[i],y,cw[i],h,rw.f?tint(rw.f):null);var rd=rw.nt||rw.nc===i;if(rd)cs.push("0.8 0 0 rg");var f=fz(i),fl=f*1.2;ls[i].forEach(function(l,j){var by=y+2+lh*0.8+fl*j;if(left.indexOf(i)>-1)txt(l,cx[i]+2,by,f,rw.b,"l");else txt(l,cx[i],by,f,rw.b,"c",cw[i])});if(rd)cs.push("0 g")});y+=h});y+=10*sc};
+   rw.c.forEach(function(t,i){rect(cx[i],y,cw[i],h,rw.f?tint(rw.f):null);var rd=rw.nt||rw.nc===i;if(rd)cs.push("0.8 0 0 rg");var f=fz(i),fl=f*1.2,off=(h-4-ls[i].length*fl)/2;ls[i].forEach(function(l,j){var by=y+2+off+fl*(j+0.8);if(left.indexOf(i)>-1)txt(l,cx[i]+2,by,f,rw.b,"l");else txt(l,cx[i],by,f,rw.b,"c",cw[i])});if(rd)cs.push("0 g")});y+=h});y+=10*sc};
  o.n=function(){return pg.length};o.sign=function(dt){cs=pg[pg.length-1];var bw=141.7,bh=113.4,x=W-M-bw,yy=H-M-bh;rect(x,yy,bw,bh,null);txt("Signature du CDU",x+6,yy+14,10,1,"l");txt(dt,x+6,yy+27,9,0,"l")};
  o.build=function(head){pg.forEach(function(p,i){cs=p;txt(head,M,M-8,8,0,"l");txt("Page "+(i+1)+"/"+pg.length,M,H-14,8,0,"r",W-2*M)});
   var ob=[],n=pg.length,kids=[];for(var i=0;i<n;i++)kids.push((5+2*i)+" 0 R");
