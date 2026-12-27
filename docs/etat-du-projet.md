@@ -1,6 +1,6 @@
 # État du projet : Carnet de vol
 
-Mise à jour : 23 décembre 2026 · Version en service : **1.30**
+Mise à jour : 23 décembre 2026 · Version en service : **1.31**
 
 ## En bref
 
@@ -91,9 +91,11 @@ sauvegardés, `.u` copie d'annulation, `.s` copies de secours.
 | 1.28 | Mise à jour fiable : calculs.js toujours relu sur internet, contrôle de version au démarrage, attente au lieu d'erreur |
 | 1.29 | PDF : nature en majuscules, observations en plus petit, données centrées verticalement |
 | 1.30 | PDF lisibles (2 pages plutôt que du texte minuscule, sections groupées), virgule décimale partout |
+| 1.31 | Mémoire pleine : le carnet passe avant la copie d’annulation, puis les copies de secours ; test des numéros de version |
 
 ## Règle pour chaque nouvelle version
 
 Changer **quatre** endroits ensemble : la pastille `v1.xx` et `CV` dans index.html,
 `VERSION` dans calculs.js et `calculs.js?v=` dans index.html, le cache `carnet-vNN` dans sw.js.
 Sinon l'appli reste sur « Mise à jour en cours… » (sans risque pour les vols).
+Le test `tests/test-versions.js` vérifie que ces numéros concordent.
