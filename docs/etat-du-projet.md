@@ -1,6 +1,6 @@
 # État du projet : Carnet de vol
 
-Mise à jour : 23 décembre 2026 · Version en service : **1.31**
+Mise à jour : 23 décembre 2026 · Version en service : **1.32**
 
 ## En bref
 
@@ -92,6 +92,7 @@ sauvegardés, `.u` copie d'annulation, `.s` copies de secours.
 | 1.29 | PDF : nature en majuscules, observations en plus petit, données centrées verticalement |
 | 1.30 | PDF lisibles (2 pages plutôt que du texte minuscule, sections groupées), virgule décimale partout |
 | 1.31 | Mémoire pleine : le carnet passe avant la copie d’annulation, puis les copies de secours ; test des numéros de version |
+| 1.32 | Saisie « 1h30 » / « 1:30 », confirmation au-delà de 12 h, CSV avec treuilliste, nettoyage du code (sans changement visible) |
 
 ## Règle pour chaque nouvelle version
 
