@@ -1,6 +1,6 @@
 # État du projet : Carnet de vol
 
-Mise à jour : 23 décembre 2026 · Version en service : **1.29**
+Mise à jour : 23 décembre 2026 · Version en service : **1.30**
 
 ## En bref
 
@@ -90,6 +90,7 @@ sauvegardés, `.u` copie d'annulation, `.s` copies de secours.
 | 1.27 | RISAC conforme au formulaire officiel : arrondi par rubrique, ans / mois / jours, plafond 720 j |
 | 1.28 | Mise à jour fiable : calculs.js toujours relu sur internet, contrôle de version au démarrage, attente au lieu d'erreur |
 | 1.29 | PDF : nature en majuscules, observations en plus petit, données centrées verticalement |
+| 1.30 | PDF lisibles (2 pages plutôt que du texte minuscule, sections groupées), virgule décimale partout |
 
 ## Règle pour chaque nouvelle version
 
