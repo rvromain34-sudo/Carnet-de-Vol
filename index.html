@@ -567,7 +567,7 @@ try{$("auto").value=localStorage.getItem(K+".a")==="0"?"0":"1"}catch(e){}
 $("auto").onchange=function(){var v=this.value;try{localStorage.setItem(K+".a",v)}catch(e){}toast(v=="1"?"Rappel de sauvegarde activé":"Rappel de sauvegarde désactivé");updHome()};
 $("exp").onclick=function(){saveFile("carnet-de-vol_"+stamp()+".json",JSON.stringify(EXP()))};
 function dc(n){return fm(n).replace(".",",")}
-$("csv").onclick=function(){var q=function(v){return"\""+String(v==null?"":v).replace(/"/g,"\"\"")+"\""};saveFile("carnet-de-vol.csv","\ufeffdate;fonction;pilote;avion;jour;nuit;total;simulateur;atterrissages;tag_j;tag_n;tr_j;tr_n;nature;observations;code_SA\n"+E.map(function(e){return[e.date,e.fn,e.pilot,e.plane,dc(e.day),dc(e.night),dc(e.day+e.night),e.sim?"oui":"non",e.land,e.tj||0,e.tn||0,e.rj||0,e.rn||0,e.nature,e.obs,e.sa].map(q).join(";")}).join("\n"))};
+$("csv").onclick=function(){var q=function(v){return"\""+String(v==null?"":v).replace(/"/g,"\"\"")+"\""};saveFile("carnet-de-vol.csv","\ufeffdate;fonction;pilote;avion;jour;nuit;total;simulateur;atterrissages;tag_j;tag_n;tr_j;tr_n;treuilliste_j;treuilliste_n;nature;observations;code_SA\n"+E.map(function(e){return[e.date,e.fn,e.pilot,e.plane,dc(e.day),dc(e.night),dc(e.day+e.night),e.sim?"oui":"non",e.land,e.tj||0,e.tn||0,e.rj||0,e.rn||0,e.wj||0,e.wn||0,e.nature,e.obs,e.sa].map(q).join(";")}).join("\n"))};
 $("imp").onclick=$("imp2").onclick=function(){$("file").click()};
 // Annuler le dernier import : on remet le carnet tel qu'il était juste avant
 function undoData(){try{return JSON.parse(localStorage.getItem(K+".u")||"null")}catch(e){return null}}
