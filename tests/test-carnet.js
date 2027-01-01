@@ -30,6 +30,37 @@ const vols = [
   // toucher la ligne ouvre les heures antérieures de 2022 dans Bilans
   await p.click('.yh[data-yr="2022"]'); await p.click('[data-rep="2022"]'); await p.waitForTimeout(200);
   verifie('La ligne ouvre Bilans › Heures antérieures, année 2022', [await p.$eval('#s-sum', el => el.classList.contains('on')), await p.$eval('#hant', el => el.open), await p.inputValue('#rpy')], [true, true, '2022']);
+  // --- Vol ajouté dans une année qui a déjà un total (2022) : alerte, gardé pour mémoire, compté nulle part ---
+  const ajouter = async (date, jour) => { await p.click('nav a[data-t="add"]'); await p.fill('#date', date); await p.fill('#fn', 'TRiste'); await p.fill('#pilot', 'Cne X'); await p.fill('#ptyp', 'EC725'); await p.fill('#day', jour); await p.fill('#nature', 'OHP'); await p.selectOption('#sa', '11'); await p.$eval('#save', el => el.click()); await p.waitForTimeout(150); };
+  const nb = () => p.evaluate(() => JSON.parse(localStorage.getItem('carnetvol.v1')).filter(e => !e.rep).length);
+  const alerte = () => p.$eval('#mod', el => el.classList.contains('on') ? document.getElementById('mtxt').textContent : '');
+  await ajouter('2022-06-15', '2');
+  verifie('Vol en 2022 : alerte', await alerte(), '⚠️ 2022 a déjà un total d’heures antérieures (140,0 h).\nCe vol sera gardé pour mémoire dans le Carnet, mais il ne comptera nulle part : le total annuel fait foi.\n\nEnregistrer quand même ?');
+  await p.click('#mn'); await p.waitForTimeout(100);
+  verifie('« Annuler » : vol non enregistré', await nb(), 2);
+  await p.$eval('#save', el => el.click()); await p.waitForSelector('#mod.on'); await p.click('#mo'); await p.waitForTimeout(200);
+  verifie('« Confirmer » : vol enregistré pour mémoire', await nb(), 3);
+  await p.click('nav a[data-t="log"]'); await p.click('#list .yh[data-yr="2022"]').catch(() => {}); await p.waitForTimeout(150);
+  verifie('Carnet : total 2022 inchangé (140,0)', await p.textContent('#list .yh[data-yr="2022"] .ygt b'), '140,0');
+  verifie('Carnet : total du haut inchangé', await p.textContent('#qc'), '143,0\u00a0h · simu\u00a01,0\u00a0h');
+  verifie('Carnet : message d’alerte dans l’année 2022', await p.$eval('#list .hzm', el => el.textContent), '⚠️ 2022 a déjà un total d’heures antérieures1 vol de cette année n’est pas compté (totaux, bonification, RISAC, PDF). Le total annuel fait foi.');
+  verifie('Carnet : le vol porte la mention « hors totaux »', await p.$$eval('#list .ra.hz .hzt', l => l.map(x => x.textContent)), ['hors totaux']);
+  verifie('Accueil : total carrière inchangé', await p.textContent('#hat'), '143,0');
+  verifie('Bilans : total 2022 inchangé', await p.textContent('#rep details.yg[data-y="2022"] .ygt b'), '140,0');
+  verifie('RISAC 2022 : ce vol n’y figure pas (1A = 100,0 h de jour)', await p.evaluate(() => [...document.querySelectorAll('#rep details.yg[data-y="2022"] td')].find(td => td.textContent.startsWith('1A')).nextElementSibling.textContent), '100,0');
+  // modifier ce vol ensuite : pas de nouvelle alerte
+  await p.$eval('#list .ra.hz', el => el.click()); await p.fill('#day', '2,5'); await p.$eval('#save', el => el.click()); await p.waitForTimeout(200);
+  verifie('Modifier ce vol : pas de nouvelle alerte', [await alerte(), await p.evaluate(() => JSON.parse(localStorage.getItem('carnetvol.v1')).find(e => e.date === '2022-06-15').day)], ['', 150]);
+  // --- Sens inverse : total saisi pour une année qui a déjà des vols ---
+  await p.click('nav a[data-t="sum"]'); await p.evaluate(() => { document.getElementById('hant').open = true; }); await p.selectOption('#rpy', String(Y));
+  await p.fill('#rpg tr[data-sa="11"] input[data-k="day"]', '50'); await p.$eval('#rpadd', el => el.click()); await p.waitForTimeout(150);
+  verifie('Total pour ' + Y + ' (qui a 1 vol) : alerte', await alerte(), '⚠️ ' + Y + ' a déjà 1 vol dans le Carnet (3,0 h).\nAvec ce total, il ne comptera plus nulle part : le total annuel fait foi.\n\nEnregistrer quand même ?');
+  await p.click('#mo'); await p.waitForTimeout(200);
+  verifie('Après confirmation : total carrière = 140 + 50 (le vol de ' + Y + ' ne compte plus)', await p.textContent('#hat'), '190,0');
+  // suppression d'un total : les vols compteront de nouveau
+  await p.$eval('[data-rd="2022"]', el => el.click()); await p.waitForTimeout(100);
+  verifie('Supprimer le total 2022 : prévient que le vol comptera de nouveau', await alerte(), 'Supprimer les heures antérieures de 2022 ?\nLes 1 vol de 2022 dans le Carnet compteront de nouveau.');
+  await p.click('#mn');
   verifie('Aucune erreur', errs, []);
   await b.close();
   console.log(ok ? '\nCarnet et heures antérieures : tout est conforme.' : '\nCarnet et heures antérieures : ÉCHEC.');

@@ -49,6 +49,7 @@ et calculer les bonifications pour services aériens commandés.
 
 - **Accueil et barre des Bilans** : bonification **exacte**, sans arrondi (ex. 1,2 j), plafonnée à 720 j.
 - **RISAC** : conforme au formulaire officiel (voir `docs/verification-calculs.md`).
+- **Heures antérieures** : le total annuel fait foi. Un vol du Carnet dans une année qui a un total est gardé pour mémoire, signalé, et compté nulle part (totaux, bonification, RISAC, PDF). Alerte à l'enregistrement, dans les deux sens.
 - **Ligne A du RISAC** (bonifications pour d'autres causes que les SA) : non prise en compte.
 - **Sauts en parachute** : pas de compteur de sauts (le titulaire ne saute pas).
 
@@ -93,7 +94,7 @@ sauvegardés, `.u` copie d'annulation, `.s` copies de secours.
 | 1.30 | PDF lisibles (2 pages plutôt que du texte minuscule, sections groupées), virgule décimale partout |
 | 1.31 | Mémoire pleine : le carnet passe avant la copie d’annulation, puis les copies de secours ; test des numéros de version |
 | 1.32 | Saisie « 1h30 » / « 1:30 », confirmation au-delà de 12 h, CSV avec treuilliste, nettoyage du code (sans changement visible) |
-| 1.33 | Carnet : une ligne « Heures antérieures » par année concernée, incluse dans les totaux (masquée pendant une recherche) |
+| 1.33 | Carnet : une ligne « Heures antérieures » par année, incluse dans les totaux ; une année avec un total ignore ses vols (alerte, vols gardés pour mémoire) |
 
 ## Règle pour chaque nouvelle version
 
