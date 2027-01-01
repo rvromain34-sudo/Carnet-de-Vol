@@ -192,7 +192,7 @@
   }
 
   // Version de ce fichier : index.html vérifie qu'il a bien reçu la même (voir « mise à jour »).
-  var VERSION = '1.33';
+  var VERSION = '1.34';
 
   var Calculs = {
     VERSION: VERSION,

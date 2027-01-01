@@ -54,13 +54,31 @@ const vols = [
   // --- Sens inverse : total saisi pour une année qui a déjà des vols ---
   await p.click('nav a[data-t="sum"]'); await p.evaluate(() => { document.getElementById('hant').open = true; }); await p.selectOption('#rpy', String(Y));
   await p.fill('#rpg tr[data-sa="11"] input[data-k="day"]', '50'); await p.$eval('#rpadd', el => el.click()); await p.waitForTimeout(150);
-  verifie('Total pour ' + Y + ' (qui a 1 vol) : alerte', await alerte(), '⚠️ ' + Y + ' a déjà 1 vol dans le Carnet (3,0 h).\nAvec ce total, il ne comptera plus nulle part : le total annuel fait foi.\n\nEnregistrer quand même ?');
+  verifie('Total pour ' + Y + ' (qui a 1 vol) : alerte', await alerte(), '⚠️ ' + Y + ' a déjà 1 vol (3,0 h) dans le Carnet.\nAvec ce total, il ne comptera plus nulle part : le total annuel fait foi.\n\nEnregistrer quand même ?');
   await p.click('#mo'); await p.waitForTimeout(200);
   verifie('Après confirmation : total carrière = 140 + 50 (le vol de ' + Y + ' ne compte plus)', await p.textContent('#hat'), '190,0');
   // suppression d'un total : les vols compteront de nouveau
   await p.$eval('[data-rd="2022"]', el => el.click()); await p.waitForTimeout(100);
-  verifie('Supprimer le total 2022 : prévient que le vol comptera de nouveau', await alerte(), 'Supprimer les heures antérieures de 2022 ?\nLes 1 vol de 2022 dans le Carnet compteront de nouveau.');
+  verifie('Supprimer le total 2022 : prévient que le vol comptera de nouveau', await alerte(), 'Supprimer les heures antérieures de 2022 ?\nCe vol de 2022 dans le Carnet comptera de nouveau.');
   await p.click('#mn');
+  // --- Simulateur : un seul total par année, compté à part ---
+  await p.selectOption('#rpy', '2022'); await p.waitForTimeout(100);
+  await p.fill('#rsim', '12,5'); await p.$eval('#rpadd', el => el.click()); await p.waitForTimeout(200);
+  verifie('Total simu 2022 enregistré sans alerte (pas de séance en 2022)', await alerte(), '');
+  verifie('Stocké à part : simulateur, 12,5 h de jour, sans code SA', await p.evaluate(() => JSON.parse(localStorage.getItem('carnetvol.v1')).filter(e => e.rep && e.sim).map(e => [e.date, e.day, e.night, e.sa])), [['2022-12-31', 750, 0, '']]);
+  verifie('Heures de vol 2022 inchangées (140,0) et total carrière inchangé', [await p.evaluate(() => [...document.querySelectorAll('#rpl .ry')].find(r => r.dataset.ry === '2022').textContent.includes('140,0simu 12,5')), await p.textContent('#hat')], [true, '190,0']);
+  verifie('RISAC 2022 : le simulateur n’y entre pas (1A = 100,0 h)', await p.evaluate(() => [...document.querySelectorAll('#rep details.yg[data-y="2022"] td')].find(td => td.textContent.startsWith('1A')).nextElementSibling.textContent), '100,0');
+  await p.selectOption('#rpy', '2022'); await p.waitForTimeout(100);
+  verifie('Rouvrir 2022 : la case simulateur est remplie', await p.inputValue('#rsim'), '12,5');
+  await p.click('nav a[data-t="log"]'); await p.waitForTimeout(150);
+  verifie('Carnet : simu du haut = 1,0 (séance ' + Y + ') + 12,5', await p.textContent('#qc'), '190,0\u00a0h · simu\u00a013,5\u00a0h');
+  verifie('Carnet : la ligne 2022 montre le simu à part', await p.$eval('[data-rep="2022"] .h', el => el.textContent), '140,0N 30,0simu 12,5');
+  // séance simulateur ajoutée en 2022 : alerte, gardée pour mémoire, pas comptée
+  await p.click('nav a[data-t="add"]'); await p.fill('#date', '2022-03-03'); await p.fill('#fn', 'TRiste'); await p.fill('#pilot', 'Cne X'); await p.fill('#ptyp', 'SIM'); await p.fill('#day', '2'); await p.fill('#nature', 'Simu'); await p.evaluate(() => { document.getElementById('more').open = true; }); await p.check('#sim'); await p.$eval('#save', el => el.click()); await p.waitForTimeout(150);
+  verifie('Séance simu en 2022 : alerte', await alerte(), '⚠️ 2022 a déjà un total simulateur (12,5 h).\nCette séance sera gardée pour mémoire dans le Carnet, mais elle ne comptera nulle part : le total annuel fait foi.\n\nEnregistrer quand même ?');
+  await p.click('#mo'); await p.waitForTimeout(200); await p.click('nav a[data-t="log"]'); await p.waitForTimeout(150);
+  verifie('Carnet : simu du haut inchangé (13,5)', await p.textContent('#qc'), '190,0\u00a0h · simu\u00a013,5\u00a0h');
+  verifie('Carnet : message « séance simulateur » dans 2022', await p.$$eval('#list .hzm', l => l.map(x => x.textContent).find(t => t.includes('2022'))), '⚠️ 2022 a déjà un total d’heures antérieures1 vol et 1 séance simulateur de cette année ne sont pas comptés (totaux, bonification, RISAC, PDF). Le total annuel fait foi.');
   verifie('Aucune erreur', errs, []);
   await b.close();
   console.log(ok ? '\nCarnet et heures antérieures : tout est conforme.' : '\nCarnet et heures antérieures : ÉCHEC.');
